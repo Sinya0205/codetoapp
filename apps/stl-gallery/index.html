@@ -1,4 +1,18 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10121b"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg"><title>STL Gallery</title><style>*{box-sizing:border-box}body{margin:0;background:#10121b;color:#f4f6ff;font:15px system-ui}header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#191d2b}h1{font-size:19px;margin:0}small{color:#aab4ca}main{height:calc(100dvh - 66px);display:flex;flex-direction:column;position:relative}#view{flex:1;min-height:180px;touch-action:none;position:relative}canvas{display:block;width:100%;height:100%}.panel{padding:12px;background:#191d2b;display:grid;gap:10px}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,label.file{border:1px solid #434b65;background:#282f45;color:white;border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer}button.active{background:#2268b8}input[type=file]{display:none}input[type=color]{width:42px;height:34px;border:0;background:transparent}#info{font-size:12px;color:#aab4ca;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;color:#b8c8e8}#empty[hidden]{display:none!important}#empty b{font-size:22px}#empty p{line-height:1.7}#libraryPanel[hidden]{display:none}#libraryPanel{position:absolute;z-index:5;inset:65px 0 0;background:#141927;padding:16px;overflow:auto}.libhead,.modelrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.modelrow{padding:10px;border-bottom:1px solid #394257;flex-wrap:wrap}.modelrow span{flex:1;min-width:120px;overflow-wrap:anywhere}select{background:#282f45;color:white;border:1px solid #434b65;border-radius:8px;padding:9px;max-width:100%}.hint{color:#aab4ca;font-size:12px}</style></head><body><header><div><h1>STL Gallery</h1><small>3D Model Viewer</small></div><label class="file">STLを開く<input id="file" type="file" ></label></header><main><div id="view"><div id="empty"><b>STL Gallery</b><p>STLファイルを読み込んで<br>360°回転・ズームで鑑賞</p></div></div><div class="panel"><div id="info">ファイルは端末内で処理されます</div><div class="controls"><button data-view="iso">立体</button><button data-view="front">正面</button><button data-view="top">上面</button><button data-view="side">側面</button><button id="spin">自動回転</button><button id="wire">ワイヤー</button></div><div class="controls"><span>モデル色</span><input id="color" type="color" value="#349be8"><span>光沢</span><input id="shine" type="range" min="0" max="100" value="45"><button id="shot">PNG保存</button><button id="fit">全体表示</button><button id="save">モデル保存</button><button id="library">保存一覧</button></div></div><section id="libraryPanel" hidden><div class="libhead"><strong>保存したモデル</strong><button id="closeLibrary">閉じる</button></div><div class="controls"><select id="folderSelect"></select><button id="newFolder">＋フォルダ</button><button id="renameFolder">名前編集</button><button id="deleteFolder">フォルダ削除</button></div><div id="modelList"></div><p class="hint">保存先はこの端末内です。ブラウザのデータを消すと失われる場合があります。</p></section></main><script type="module">
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10121b"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg"><title>STL Gallery</title><style>*{box-sizing:border-box}body{margin:0;background:#10121b;color:#f4f6ff;font:15px system-ui}header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#191d2b}h1{font-size:19px;margin:0}small{color:#aab4ca}main{height:calc(100dvh - 66px);display:flex;flex-direction:column;position:relative}#view{flex:1;min-height:180px;touch-action:none;position:relative}canvas{display:block;width:100%;height:100%}.panel{padding:12px;background:#191d2b;display:grid;gap:10px}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,label.file{border:1px solid #434b65;background:#282f45;color:white;border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer}button.active{background:#2268b8}input[type=file]{display:none}input[type=color]{width:42px;height:34px;border:0;background:transparent}#info{font-size:12px;color:#aab4ca;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;color:#b8c8e8}#empty[hidden]{display:none!important}#empty b{font-size:22px}#empty p{line-height:1.7}#libraryPanel[hidden]{display:none}#libraryPanel{position:absolute;z-index:5;inset:65px 0 0;background:#141927;padding:16px;overflow:auto}.libhead,.modelrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.modelrow{padding:10px;border-bottom:1px solid #394257;flex-wrap:wrap}.modelrow span{flex:1;min-width:120px;overflow-wrap:anywhere}select{background:#282f45;color:white;border:1px solid #434b65;border-radius:8px;padding:9px;max-width:100%}.hint{color:#aab4ca;font-size:12px}
+[hidden],body.remote header label,body.remote #library,body.remote #save,body.remote #shot,body:not(.remote) #openPrivate{display:none!important}
+#private{position:absolute;inset:0;background:#141927;z-index:6;overflow:auto;padding:16px}
+#pass{padding:10px;border-radius:8px;font-size:16px;max-width:100%}
+#private .controls{margin:16px 0}
+.panel{max-height:52dvh;overflow:auto}
+@media(max-height:430px){main{flex-direction:row}.panel{width:46%;max-height:100%}}
+</style></head><body><header><div><h1>STL Gallery</h1><small>3D Model Viewer · v7</small></div><label class="file">STLを開く<input id="file" type="file" ></label><button id="openPrivate">限定一覧</button></header><main><div id="view"><div id="empty"><b>STL Gallery</b><p>STLファイルを読み込んで<br>360°回転・ズームで鑑賞</p></div></div><div class="panel"><div id="info">ファイルは端末内で処理されます</div><div class="controls"><select id="styleMode" aria-label="表示スタイル"><option>通常3D</option><option>鉛筆スケッチ</option><option>ブループリント</option><option>漫画・インク</option></select><button data-view="iso">立体</button><button data-view="front">正面</button><button data-view="top">上面</button><button data-view="side">側面</button><button id="spin">自動回転</button><button id="wire">ワイヤー</button></div><div class="controls"><span>モデル色</span><input id="color" type="color" value="#349be8"><span>光沢</span><input id="shine" type="range" min="0" max="100" value="45"><button id="shot">PNG保存</button><button id="fit">全体表示</button><button id="save">モデル保存</button><button id="library">保存一覧</button></div></div><section id="libraryPanel" hidden><div class="libhead"><strong>保存したモデル</strong><button id="closeLibrary">閉じる</button></div><div class="controls"><select id="folderSelect"></select><button id="newFolder">＋フォルダ</button><button id="renameFolder">名前編集</button><button id="deleteFolder">フォルダ削除</button></div><div id="modelList"></div><p class="hint">保存先はこの端末内です。ブラウザのデータを消すと失われる場合があります。</p></section><section id="private" hidden>
+<div class="libhead"><strong>限定ギャラリー</strong><button id="back" hidden>表示に戻る</button></div>
+<form id="login" class="controls"><select id="role" aria-label="権限"><option value="viewer">閲覧者</option><option value="admin">管理者</option></select><input type="password" id="pass" required autocomplete="current-password" placeholder="パスワード"><button>ログイン</button></form>
+<div id="catalog" hidden>
+<div class="controls"><b id="badge"></b><select id="remoteFolder" aria-label="フォルダ"></select><button id="reload">更新</button><button id="logout">ログアウト</button></div>
+<div class="controls" id="admin" hidden><button id="add">＋フォルダ</button><button id="rename">名前編集</button><button id="drop">空フォルダ削除</button><label class="file">STL追加（非公開・5 MiBまで）<input type="file" id="upload"></label></div>
+<div id="rows"></div></div></section>
+</main><script type="module">
 import * as THREE from 'https://esm.sh/three@0.170.0';
 import {STLLoader} from 'https://esm.sh/three@0.170.0/examples/jsm/loaders/STLLoader.js';
 import {OrbitControls} from 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js';
@@ -35,9 +49,9 @@ renderer?.domElement.addEventListener('touchmove',e=>{
 },{passive:true});
 renderer?.domElement.addEventListener('touchend',resetGesture,{passive:true});
 renderer?.domElement.addEventListener('touchcancel',()=>{previousTouch=null;twistAngle=null;gestureAxis=null},{passive:true});
-$('#file').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;$('#info').textContent='選択済み: '+f.name+' ('+(f.size/1048576).toFixed(1)+'MB) · 読み込み中…';if(!scene){$('#info').textContent='3Dエンジンが起動していません。通信状態を確認してください';return}try{const buffer=await f.arrayBuffer();currentFile={name:f.name,buffer};const geo=new STLLoader().parse(buffer);geo.computeVertexNormals();geo.computeBoundingBox();if(!geo.boundingBox||!Number.isFinite(geo.boundingBox.min.x))throw Error('無効なSTL');geo.translate(...geo.boundingBox.getCenter(new THREE.Vector3()).multiplyScalar(-1).toArray());if(mesh){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()}mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:$('#color').value,metalness:.12,roughness:.55,side:THREE.DoubleSide}));scene.add(mesh);fit();$('#empty').hidden=true;$('#info').textContent=f.name+' · '+Math.floor(geo.attributes.position.count/3).toLocaleString()+' 三角形'}catch(err){$('#info').textContent='読み込み失敗 ('+f.name+'): '+(err?.message||String(err))}finally{e.target.value=''}};
+$('#file').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;$('#info').textContent='選択済み: '+f.name+' ('+(f.size/1048576).toFixed(1)+'MB) · 読み込み中…';if(!scene){$('#info').textContent='3Dエンジンが起動していません。通信状態を確認してください';return}try{const buffer=await f.arrayBuffer();await loadBuffer(buffer,f.name)}catch(err){$('#info').textContent='読み込み失敗 ('+f.name+'): '+(err?.message||String(err))}finally{e.target.value=''}};
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(!mesh)return;mesh.rotation.set(0,0,0);spin=false;$('#spin').classList.remove('active');const r=camera.position.distanceTo(controls.target)||3;const d={iso:[1,1,1],front:[0,0,1],top:[0,1,0],side:[1,0,0]}[b.dataset.view];camera.position.set(d[0]*r,d[1]*r,d[2]*r);camera.up.set(0,1,0);if(b.dataset.view==='top')camera.up.set(0,0,-1);camera.lookAt(controls.target);controls.update()});
-$('#spin').textContent='スワイプ方向に回転';$('#spin').onclick=()=>{spin=!spin;if(spin)spinAxis.copy(lastGestureAxis);$('#spin').classList.toggle('active',spin)};$('#wire').onclick=()=>{if(mesh){mesh.material.wireframe=!mesh.material.wireframe;$('#wire').classList.toggle('active',mesh.material.wireframe)}};$('#color').oninput=e=>{if(mesh)mesh.material.color.set(e.target.value)};$('#shine').oninput=e=>{if(mesh)mesh.material.roughness=1-e.target.value/110};$('#fit').onclick=fit;$('#shot').onclick=()=>{if(!renderer)return;renderer.render(scene,camera);const a=document.createElement('a');a.download='stl-gallery.png';a.href=renderer.domElement.toDataURL('image/png');a.click()};
+$('#spin').textContent='スワイプ方向に回転';$('#spin').onclick=()=>{spin=!spin;if(spin)spinAxis.copy(lastGestureAxis);$('#spin').classList.toggle('active',spin)};$('#wire').onclick=()=>{if(mesh){mesh.material.wireframe=!mesh.material.wireframe;$('#wire').classList.toggle('active',mesh.material.wireframe)}};$('#color').oninput=e=>{if(mesh)mesh.material.color?.set(e.target.value)};$('#shine').oninput=e=>{if(mesh)mesh.material.roughness=1-e.target.value/110};$('#fit').onclick=fit;$('#shot').onclick=()=>{if(!renderer)return;renderer.render(scene,camera);const a=document.createElement('a');a.download='stl-gallery.png';a.href=renderer.domElement.toDataURL('image/png');a.click()};
 // IndexedDB stores raw STL buffers, grouped into editable folders.
 const DB_NAME='stl-gallery-library',DB_VERSION=1;
 const dbPromise=new Promise((resolve,reject)=>{const q=indexedDB.open(DB_NAME,DB_VERSION);q.onupgradeneeded=()=>{const db=q.result;db.createObjectStore('folders',{keyPath:'id'});db.createObjectStore('models',{keyPath:'id'})};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
@@ -51,7 +65,7 @@ async function folders(){return [{id:'root',name:'未分類'},...await all('fold
 async function refreshFolders(selected){const list=await folders(),sel=$('#folderSelect');sel.replaceChildren();for(const f of list){const opt=document.createElement('option');opt.value=f.id;opt.textContent=f.name;sel.append(opt)}sel.value=list.some(f=>f.id===selected)?selected:'root';await refreshModels()}
 async function refreshModels(){const id=$('#folderSelect').value,items=(await all('models')).filter(x=>x.folderId===id),list=$('#modelList');list.replaceChildren();if(!items.length){list.textContent='このフォルダに保存したモデルはありません';return}for(const item of items){const row=document.createElement('div');row.className='modelrow';const name=document.createElement('span');name.textContent=item.name;row.append(name);const actions=[['開く',async()=>{await loadBuffer(item.buffer,item.name);$('#libraryPanel').hidden=true}],['名前編集',async()=>{const n=prompt('モデル名',item.name);if(n?.trim()){item.name=n.trim();await put('models',item);refreshModels()}}],['移動',async()=>{const fs=await folders();const dest=prompt('移動先フォルダ名:\n'+fs.map(f=>f.name).join(' / '));const folder=fs.find(f=>f.name===dest);if(folder){item.folderId=folder.id;await put('models',item);refreshModels()}else if(dest!==null)alert('フォルダが見つかりません')}],['削除',async()=>{if(confirm(item.name+' を削除しますか？')){await del('models',item.id);refreshModels()}}]];for(const [label,fn] of actions){const b=document.createElement('button');b.textContent=label;b.onclick=()=>fn().catch(showDbError);row.append(b)}list.append(row)}}
 function showDbError(e){alert('保存データ操作に失敗: '+(e?.message||e))}
-async function loadBuffer(buffer,name){if(!scene)throw Error('3Dエンジンが起動していません');const geo=new STLLoader().parse(buffer);geo.computeVertexNormals();geo.computeBoundingBox();if(!geo.boundingBox||!Number.isFinite(geo.boundingBox.min.x))throw Error('無効なSTL');geo.translate(...geo.boundingBox.getCenter(new THREE.Vector3()).multiplyScalar(-1).toArray());if(mesh){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()}mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:$('#color').value,metalness:.12,roughness:.55,side:THREE.DoubleSide}));scene.add(mesh);fit();$('#empty').hidden=true;currentFile={name,buffer};$('#info').textContent=name+' · '+Math.floor(geo.attributes.position.count/3).toLocaleString()+' 三角形'}
+async function loadBuffer(buffer,name){if(!scene)throw Error('3Dエンジンが起動していません');const geo=new STLLoader().parse(buffer);geo.computeVertexNormals();geo.computeBoundingBox();if(!geo.boundingBox||!Number.isFinite(geo.boundingBox.min.x))throw Error('無効なSTL');geo.translate(...geo.boundingBox.getCenter(new THREE.Vector3()).multiplyScalar(-1).toArray());if(mesh){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()}mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:$('#color').value,metalness:.12,roughness:.55,side:THREE.DoubleSide}));scene.add(mesh);restyle();fit();$('#empty').hidden=true;currentFile={name,buffer};$('#info').textContent=name+' · '+Math.floor(geo.attributes.position.count/3).toLocaleString()+' 三角形'}
 $('#library').onclick=async()=>{try{$('#libraryPanel').hidden=false;await refreshFolders($('#folderSelect').value)}catch(e){showDbError(e)}};
 $('#closeLibrary').onclick=()=>$('#libraryPanel').hidden=true;
 $('#folderSelect').onchange=()=>refreshModels().catch(showDbError);
@@ -59,5 +73,148 @@ $('#newFolder').onclick=async()=>{const name=prompt('新しいフォルダ名');
 $('#renameFolder').onclick=async()=>{const id=$('#folderSelect').value;if(id==='root')return alert('未分類は名前を変更できません');const fs=await all('folders'),folder=fs.find(f=>f.id===id),name=prompt('フォルダ名',folder.name);if(name?.trim()){folder.name=name.trim();try{await put('folders',folder);await refreshFolders(id)}catch(e){showDbError(e)}}};
 $('#deleteFolder').onclick=async()=>{const id=$('#folderSelect').value;if(id==='root')return alert('未分類は削除できません');const items=(await all('models')).filter(x=>x.folderId===id);if(!confirm('フォルダを削除しますか？ 中の'+items.length+'件のモデルは「未分類」に移動します。'))return;try{for(const item of items){item.folderId='root';await put('models',item)}await del('folders',id);await refreshFolders('root')}catch(e){showDbError(e)}};
 $('#save').onclick=async()=>{if(!currentFile)return alert('先にSTLを読み込んでください');try{const fs=await folders(),name=prompt('保存するモデル名',currentFile.name);if(!name?.trim())return;const dest=prompt('保存先フォルダ名:\n'+fs.map(f=>f.name).join(' / '),'未分類');if(dest===null)return;const folder=fs.find(f=>f.name===dest);if(!folder)return alert('保存先フォルダが見つかりません');await put('models',{id:uid(),folderId:folder.id,name:name.trim(),buffer:currentFile.buffer,createdAt:Date.now()});$('#info').textContent='保存しました: '+name.trim()}catch(e){showDbError(e)}};
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+const remote = false;
+const mode=$('#styleMode')
+function restyle(){
+ if(!mesh)return
+ const style=mode.selectedIndex
+ renderer.setClearColor([0x10121b,0xf5f0e4,0x073378,0xeaeaea][style])
+ mesh.material.dispose()
+ mesh.material=style===0?new THREE.MeshStandardMaterial({
+ color:$('#color').value,metalness:.12,roughness:1-$('#shine').value/110,side:THREE.DoubleSide
+ }):new THREE.ShaderMaterial({
+ side:THREE.DoubleSide,
+ uniforms:{styleID:{value:style}},
+ vertexShader:`varying vec3 N;
+ void main(){N=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 N;
+ uniform int styleID;
+ void main(){
+ vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.);
+ float d=clamp(dot(n,normalize(vec3(-.5,.8,.55))),0.,1.);
+ float edge=max(1.-smoothstep(.04,.21,abs(n.z)),smoothstep(.12,.55,length(fwidth(n))));
+ vec2 p=gl_FragCoord.xy;
+ vec3 c;
+ if(styleID==1){
+ float grain=fract(sin(dot(floor(p),vec2(12.9898,78.233)))*43758.5453);
+ float strokes=smoothstep(.45,.98,sin((p.x+p.y*.72)*1.1+grain));
+ float crosshatch=smoothstep(.6,1.,sin((p.x-p.y)*.87+grain));
+ c=vec3(1.,.98,.93)*(.97-.09*grain-(1.-d)*(.22+.31*strokes+.19*crosshatch)-.5*edge);
+ }else if(styleID==2){
+ vec2 grid=abs(mod(p+16.,32.)-16.);
+ float line=1.-smoothstep(.3,1.3,min(grid.x,grid.y));
+ c=mix(vec3(.045,.26,.58)+vec3(.04,.22,.24)*d,vec3(.8,1.,1.),max(edge,.24*line));
+ }else{
+ float dots=step(2.,length(mod(p,7.)-3.5));
+ c=vec3((d>.62?1.:d>.22?.75*dots:.035)*(1.-edge));
+ }
+ gl_FragColor=vec4(c,1.);
+ }`
+ })
+ mesh.material.wireframe=$('#wire').classList.contains('active')
+}
+mode.onchange=restyle
+if(remote){
+ document.body.classList.add('remote')
+ const panel=$('#private'),role=$('#role'),folder=$('#remoteFolder'),rows=$('#rows')
+ let token='',expiryTimer
+ const reset=()=>{
+ token=''
+ clearTimeout(expiryTimer)
+ if(mesh){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();mesh=null}
+ currentFile=null
+ $('#empty').hidden=false
+ $('#info').textContent='限定ギャラリー'
+ $('#empty').textContent='限定一覧から選択してください'
+ rows.replaceChildren()
+ folder.replaceChildren()
+ $('#login').hidden=false
+ $('#catalog').hidden=true
+ $('#admin').hidden=true
+ $('#back').hidden=true
+ panel.hidden=false
+ }
+ reset()
+ $('#openPrivate').onclick=()=>panel.hidden=false
+ $('#back').onclick=()=>panel.hidden=true
+ $('#logout').onclick=reset
+ async function api(path,body){
+ const session=token
+ const r=await fetch('/'+path,{method:body===undefined?'GET':'POST',headers:token?{Authorization:'Bearer '+token}:{},body,cache:'no-store',redirect:'error'})
+ if(session!==token)throw Error('セッションが終了しました')
+ if(!r.ok){
+ if(r.status===401)reset()
+ throw Error(({401:'認証失敗または時間切れ',409:'空でないフォルダ、または更新競合です',413:'容量上限を超えました',429:'少し待って再試行してください',503:'管理者の設定が必要です'})[r.status]||'処理失敗 '+r.status+' ・一覧を再確認してください')
+ }
+ const result=await (path.startsWith('model?')?r.arrayBuffer():r.json())
+ if(session!==token)throw Error('セッションが終了しました')
+ return result
+ }
+ const run=fn=>async e=>{
+ e.preventDefault()
+ try{await fn()}catch(error){alert(error.message)}
+ }
+ async function change(action,params={},body=''){
+ await api('manage?'+new URLSearchParams({action,folder:folder.value,...params}),body)
+ await refresh(['add','rename'].includes(action)?params.name:folder.value)
+ }
+ async function refresh(selected=folder.value){
+ const data=await api('list'),admin=data.role==='admin'
+ $('#login').hidden=true
+ $('#catalog').hidden=false
+ $('#admin').hidden=!admin
+ $('#badge').textContent=admin?'管理者':'閲覧者'
+ folder.replaceChildren(...data.folders.map(f=>new Option(f,f)))
+ if(data.folders.includes(selected))folder.value=selected
+ rows.replaceChildren()
+ for(const m of data.models.filter(m=>m.folder===folder.value)){
+ const row=document.createElement('div'),title=document.createElement('span')
+ row.className='modelrow'
+ title.textContent=m.name+(admin?(m.visible?' ・限定公開':' ・非公開'):'')
+ row.append(title)
+ function button(label,fn){
+ const b=document.createElement('button')
+ b.textContent=label;b.onclick=run(fn);row.append(b)
+ }
+ const id=m.id
+ button('3D表示',async()=>{
+ const bytes=await api('model?'+new URLSearchParams({id}))
+ await loadBuffer(bytes,m.name)
+ currentFile=null
+ $('#back').hidden=false
+ panel.hidden=true
+ })
+ if(admin){
+ button(m.visible?'非公開にする':'限定公開する',()=>change('visibility',{id,visible:!m.visible}))
+ button('移動',()=>{const dest=prompt('移動先：'+data.folders.join(' / '));if(dest)return change('move',{id,folder:dest})})
+ button('削除',()=>{if(confirm(m.name+' を削除しますか？'))return change('delete',{id})})
+ }
+ rows.append(row)
+ }
+ if(!rows.childElementCount)rows.textContent='表示できるモデルはありません'
+ }
+ $('#login').onsubmit=run(async()=>{
+ const password=$('#pass').value
+ $('#pass').value=''
+ token=(await api('login',JSON.stringify({role:role.value,password}))).token
+ expiryTimer=setTimeout(reset,3600000)
+ try{await refresh()}catch(error){reset();throw error}
+ })
+ folder.onchange=run(()=>refresh())
+ $('#reload').onclick=run(()=>refresh())
+ for(const action of ['add','rename'])$('#'+action).onclick=run(()=>{
+ const name=prompt('フォルダ名')?.trim()
+ if(name)return change(action,{name})
+ })
+ $('#drop').onclick=run(()=>{if(confirm('空のフォルダを削除しますか？'))return change('drop')})
+ $('#upload').onchange=run(async()=>{
+ const file=$('#upload').files[0]
+ $('#upload').value=''
+ if(!file)return
+ if(!folder.value||file.size>5242880)throw Error('フォルダを選び、5 MiB以下のSTLを指定してください')
+ await change('upload',{name:file.name},file)
+ })
+}
+
+if(!remote&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
