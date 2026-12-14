@@ -1,0 +1,19 @@
+{
+  "name": "STL Gallery",
+  "short_name": "STL Gallery",
+  "description": "STL 3Dモデル鑑賞アプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10121b",
+  "theme_color": "#10121b",
+  "category": "ツール",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
