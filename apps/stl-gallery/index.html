@@ -26,7 +26,7 @@ input[type="password"], input[type="text"], textarea {
 #box footer{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 #box .ok{background:#296cdc}#box .danger{background:#a6324a}
 body.remote #send3d{display:none!important}
-</style></head><body><header><div><h1>STL Gallery</h1><small>3D Model Viewer · v7.2</small></div><label class="file">STLを開く<input id="file" type="file" ></label><button id="openPrivate">限定一覧</button></header><main><div id="view"><div id="empty"><b>STL Gallery</b><p>STLファイルを読み込んで<br>360°回転・ズームで鑑賞</p></div></div><div class="panel"><div id="info">ファイルは端末内で処理されます</div><div class="controls"><select id="styleMode" aria-label="表示スタイル"><option>通常3D</option><option>鉛筆スケッチ</option><option>ブループリント</option><option>漫画・インク</option></select><button data-view="iso">立体</button><button data-view="front">正面</button><button data-view="top">上面</button><button data-view="side">側面</button><button id="spin">自動回転</button><button id="wire">ワイヤー</button></div><div class="controls"><span>モデル色</span><input id="color" type="color" value="#349be8"><span>光沢</span><input id="shine" type="range" min="0" max="100" value="45"><button id="shot">PNG保存</button><button id="fit">全体表示</button><button id="save">モデル保存</button><button id="send3d">3D共有</button><button id="library">保存一覧</button></div></div><section id="libraryPanel" hidden><div class="libhead"><strong>保存したモデル</strong><button id="closeLibrary">閉じる</button></div><div class="controls"><select id="folderSelect"></select><button id="newFolder">＋フォルダ</button><button id="renameFolder">名前編集</button><button id="deleteFolder">フォルダ削除</button></div><div id="modelList"></div><p class="hint">保存先はこの端末内です。ブラウザのデータを消すと失われる場合があります。</p></section><section id="private" hidden>
+</style></head><body><header><div><h1>STL Gallery</h1><small>3D Model Viewer · v7.3</small></div><label class="file">STLを開く<input id="file" type="file" ></label><button id="openPrivate">限定一覧</button></header><main><div id="view"><div id="empty"><b>STL Gallery</b><p>STLファイルを読み込んで<br>360°回転・ズームで鑑賞</p></div></div><div class="panel"><div id="info">ファイルは端末内で処理されます</div><div class="controls"><select id="styleMode" aria-label="表示スタイル"><option>通常3D</option><option>鉛筆スケッチ</option><option>ブループリント</option><option>漫画・インク</option></select><button data-view="iso">立体</button><button data-view="front">正面</button><button data-view="top">上面</button><button data-view="side">側面</button><button id="spin">自動回転</button><button id="wire">ワイヤー</button></div><div class="controls"><span>モデル色</span><input id="color" type="color" value="#349be8"><span>光沢</span><input id="shine" type="range" min="0" max="100" value="45"><button id="shot">PNG保存</button><button id="fit">全体表示</button><button id="save">モデル保存</button><button id="send3d">3D共有</button><button id="library">保存一覧</button></div></div><section id="libraryPanel" hidden><div class="libhead"><strong>保存したモデル</strong><button id="closeLibrary">閉じる</button></div><div class="controls"><select id="folderSelect"></select><button id="newFolder">＋フォルダ</button><button id="renameFolder">名前編集</button><button id="deleteFolder">フォルダ削除</button></div><div class="controls"><button id="exportBackup">バックアップ書き出し</button><label class="file">バックアップ復元<input id="importBackup" type="file" accept=".json,application/json"></label></div><div id="storageStatus" class="hint"></div><div id="modelList"></div><p class="hint">保存先はこの端末内です。ブラウザのデータを消すと失われる場合があります。</p></section><section id="private" hidden>
 <div class="libhead"><strong>限定ギャラリー</strong><button id="back" hidden>表示に戻る</button></div>
 <form id="login" class="controls"><select id="role" aria-label="権限"><option value="viewer">閲覧者</option><option value="admin">管理者</option></select><input type="password" id="pass" required autocomplete="current-password" placeholder="パスワード"><button>ログイン</button></form>
 <div id="catalog" hidden>
@@ -133,6 +133,41 @@ async function transaction(store,mode,action){const db=await dbPromise;return ne
 const all=store=>transaction(store,'readonly',os=>os.getAll());
 const put=(store,obj)=>transaction(store,'readwrite',os=>os.put(obj));
 const del=(store,id)=>transaction(store,'readwrite',os=>os.delete(id));
+
+async function storageCheck(){
+ const el=$('#storageStatus');
+ if(!navigator.storage){el.textContent='保存領域の状態は取得できません。バックアップをおすすめします。';return}
+ try{
+  const persisted=await navigator.storage.persisted();
+  const granted=persisted||await navigator.storage.persist();
+  const estimate=await navigator.storage.estimate();
+  el.textContent='端末保存: '+(granted?'保持優先を要求済み':'OSによる削除の可能性あり')+' / 使用量 '+((estimate.usage||0)/1048576).toFixed(1)+'MB。Safariとホーム画面版は保存領域が別の場合があります。';
+ }catch{el.textContent='端末保存状態を確認できません。バックアップをおすすめします。'}
+}
+const bytesToBase64=buffer=>{const bytes=new Uint8Array(buffer);let out='';for(let i=0;i<bytes.length;i+=8192)out+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(out)};
+const base64ToBytes=str=>{const bin=atob(str),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return bytes.buffer};
+$('#exportBackup').onclick=async()=>{
+ try{
+  const fs=await all('folders'),ms=await all('models');
+  const models=ms.map(m=>({id:m.id,name:m.name,folderId:m.folderId,createdAt:m.createdAt,data:bytesToBase64(m.buffer)}));
+  const blob=new Blob([JSON.stringify({format:'stl-gallery-backup',version:1,folders:fs,models})],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='stl-gallery-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  notice(ms.length+'件のバックアップを作成しました。ファイルアプリに保存してください。');
+ }catch(e){showDbError(e)}
+};
+$('#importBackup').onchange=async e=>{
+ const file=e.target.files?.[0];e.target.value='';if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(data.format!=='stl-gallery-backup'||data.version!==1||!Array.isArray(data.folders)||!Array.isArray(data.models))throw Error('対応していないバックアップです');
+  if(data.models.length>2000||data.folders.length>1000)throw Error('バックアップの件数が多すぎます');
+  if(!await checkDelete('バックアップから'+data.models.length+'件を追加復元します。現在のデータは消しません。続けますか？'))return;
+  const folderMap=new Map([['root','root']]);
+  for(const folder of data.folders){if(typeof folder.id!=='string'||typeof folder.name!=='string')throw Error('フォルダ情報が不正です');const id=uid();folderMap.set(folder.id,id);await put('folders',{id,name:folder.name})}
+  for(const model of data.models){if(typeof model.name!=='string'||typeof model.data!=='string')throw Error('モデル情報が不正です');await put('models',{id:uid(),name:model.name,folderId:folderMap.get(model.folderId)||'root',createdAt:model.createdAt||Date.now(),buffer:base64ToBytes(model.data)})}
+  await refreshFolders('all');await storageCheck();notice(data.models.length+'件を復元しました');
+ }catch(error){showDbError(error)}
+};
 const uid=()=>crypto.randomUUID?.()||String(Date.now())+Math.random();
 const safeText=(v)=>String(v??'');
 async function folders(){return [{id:'root',name:'未分類'},...await all('folders')]}
@@ -159,7 +194,7 @@ async function refreshModels(){const id=$('#folderSelect').value,models=await al
  list.replaceChildren();if(!items.length){list.textContent='このフォルダに保存したモデルはありません';return}for(const item of items){const row=document.createElement('div');row.className='modelrow';const name=document.createElement('span');name.textContent=item.name;row.append(name);const actions=[['開く',async()=>{await loadBuffer(item.buffer,item.name);pref('model',item.id);$('#libraryPanel').hidden=true}],['名前編集',async()=>{const n=await edit('モデル名',item.name);if(n?.trim()){item.name=n.trim();await put('models',item);refreshModels()}}],['移動',async()=>{const fs=await folders();const dest=await ask('モデルを移動',{fields:[['移動先',item.folderId,fs]],ok:'移動'});if(!dest)return;const folder=fs.find(f=>f.id===dest[0]);if(folder){item.folderId=folder.id;await put('models',item);refreshModels()}else if(dest!==null)notice('フォルダが見つかりません')}],['削除',async()=>{if(await checkDelete(item.name+' を削除しますか？')){await del('models',item.id);if(item.id===pref('model'))pref('model',null);refreshModels()}}]];for(const [label,fn] of actions){const b=document.createElement('button');b.textContent=label;b.onclick=()=>fn().catch(showDbError);row.append(b)}list.append(row)}}
 function showDbError(e){notice('保存データ操作に失敗: '+(e?.message||e))}
 async function loadBuffer(buffer,name){if(!scene)throw Error('3Dエンジンが起動していません');const geo=new STLLoader().parse(buffer);geo.computeVertexNormals();geo.computeBoundingBox();if(!geo.boundingBox||!Number.isFinite(geo.boundingBox.min.x))throw Error('無効なSTL');geo.translate(...geo.boundingBox.getCenter(new THREE.Vector3()).multiplyScalar(-1).toArray());if(mesh){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()}mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:$('#color').value,metalness:.12,roughness:.55,side:THREE.DoubleSide}));scene.add(mesh);restyle();fit();$('#empty').hidden=true;currentFile={name,buffer};$('#info').textContent=name+' · '+Math.floor(geo.attributes.position.count/3).toLocaleString()+' 三角形'}
-$('#library').onclick=async()=>{try{$('#libraryPanel').hidden=false;await refreshFolders($('#folderSelect').value||pref('folder'))}catch(e){showDbError(e)}};
+$('#library').onclick=async()=>{try{await storageCheck();$('#libraryPanel').hidden=false;await refreshFolders($('#folderSelect').value||pref('folder'))}catch(e){showDbError(e)}};
 $('#closeLibrary').onclick=()=>$('#libraryPanel').hidden=true;
 $('#folderSelect').onchange=()=>refreshModels().catch(showDbError);
 async function folderName(id){
@@ -336,6 +371,7 @@ if(remote){
  })
 }
 
+if(!remote)storageCheck().catch(()=>{});
 if(!remote)resumeLibrary().catch(()=>{if(!mesh)$('#info').textContent='前回のモデルを復元できませんでした。保存一覧を確認してください。'})
 if(!remote&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
