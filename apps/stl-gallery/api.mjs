@@ -75,6 +75,26 @@ async function identity(req, env) {
   );
   return role;
 }
+// Encode in multiples of three so only the final block needs padding.
+// Avoid holding a full Base64 string and a second JSON copy in memory.
+function uploadBody(bytes) {
+  let offset = 0;
+  return new ReadableStream({
+    start(controller) {
+      controller.enqueue(encode('{"message":"Upload STL","content":"'));
+    },
+    pull(controller) {
+      if (offset >= bytes.length) {
+        controller.enqueue(encode('"}'));
+        controller.close();
+        return;
+      }
+      const chunk = bytes.subarray(offset, offset + 96 * 1024);
+      offset += chunk.length;
+      controller.enqueue(encode(chunk.toBase64?.() ?? base64(chunk)));
+    },
+  });
+}
 async function route(req, env) {
   const role = await identity(req, env);
   if (role instanceof Response) return role;
@@ -95,7 +115,7 @@ async function route(req, env) {
             ? "application/vnd.github.raw+json"
             : "application/vnd.github+json",
         },
-        body: JSON.stringify(body),
+        body: body instanceof ReadableStream ? body : JSON.stringify(body),
         cf: { cacheTtl: 0 },
       },
     );
@@ -156,7 +176,7 @@ async function route(req, env) {
     case "upload": {
       check(validName && /\.stl$/i.test(name) && db.folders.includes(folder));
       const size = Number(req.headers.get("Content-Length"));
-      check(size >= 15 && size <= 5242880, 413);
+      check(size >= 15 && size <= 20 * 1024 * 1024, 413);
       const bytes = new Uint8Array(await req.arrayBuffer());
       check(
         bytes.length === size &&
@@ -166,10 +186,7 @@ async function route(req, env) {
             /^\s*solid\s/i.test(new TextDecoder().decode(bytes.slice(0, 80)))),
       );
       const id = crypto.randomUUID();
-      await github(file(id), "PUT", {
-        message: "Upload STL",
-        content: base64(bytes),
-      });
+      await github(file(id), "PUT", uploadBody(bytes));
       db.models.push({ id, name, folder, visible: false });
       break;
     }

@@ -10,7 +10,7 @@
 <form id="login" class="controls"><select id="role" aria-label="権限"><option value="viewer">閲覧者</option><option value="admin">管理者</option></select><input type="password" id="pass" required autocomplete="current-password" placeholder="パスワード"><button>ログイン</button></form>
 <div id="catalog" hidden>
 <div class="controls"><b id="badge"></b><select id="remoteFolder" aria-label="フォルダ"></select><button id="reload">更新</button><button id="logout">ログアウト</button></div>
-<div class="controls" id="admin" hidden><button id="add">＋フォルダ</button><button id="rename">名前編集</button><button id="drop">空フォルダ削除</button><label class="file">STL追加（非公開・5 MiBまで）<input type="file" id="upload"></label></div>
+<div class="controls" id="admin" hidden><button id="add">＋フォルダ</button><button id="rename">名前編集</button><button id="drop">空フォルダ削除</button><label class="file">STL追加（非公開・20 MiBまで）<input type="file" id="upload"></label></div>
 <div id="rows"></div></div></section>
 </main><script type="module">
 import * as THREE from 'https://esm.sh/three@0.170.0';
@@ -211,7 +211,7 @@ if(remote){
  const file=$('#upload').files[0]
  $('#upload').value=''
  if(!file)return
- if(!folder.value||file.size>5242880)throw Error('フォルダを選び、5 MiB以下のSTLを指定してください')
+ if(!folder.value||file.size>20 * 1024 * 1024)throw Error('フォルダを選び、20 MiB以下のSTLを指定してください')
  await change('upload',{name:file.name},file)
  })
 }

@@ -15,7 +15,11 @@ test("private gallery lifecycle", async (t) => {
   t.mock.method(globalThis, "fetch", async (url, opt) => {
     const key = url.split("/contents/")[1];
     if (!key) return Response.json({ private: privateRepo });
-    if (opt.method === "PUT") files.set(key, JSON.parse(opt.body).content);
+    if (opt.method === "PUT") {
+      const json = await new Response(opt.body).json();
+      files.set(key, json.content);
+      return Response.json({ sha: "mock" });
+    }
     if (opt.method === "DELETE") files.delete(key);
     if (opt.headers.Accept.includes("raw"))
       return new Response(atob(files.get(key)));
@@ -69,6 +73,19 @@ test("private gallery lifecycle", async (t) => {
   await call(path, v, undefined, 404);
   await call("manage?action=delete&id=" + id, a, "");
   assert.equal(files.size, 1);
+  const upload = "manage?action=upload&name=large.stl&folder=test";
+  const limit = 20 * 1024 * 1024;
+  const large = Buffer.alloc(limit, 32);
+  large.write(stl);
+  await call(upload, a, Buffer.alloc(limit + 1), 413);
+  assert.equal(files.size, 1);
+  await call(upload, a, large);
+  const [model] = (await list(a)).models;
+  assert.equal(model.visible, false);
+  assert.deepEqual(
+    Buffer.from(files.get("models/" + model.id + ".stl"), "base64"),
+    large,
+  );
   env.VIEWER_PASSWORD = crypto.randomUUID();
   await call("list", v, undefined, 401);
 });
