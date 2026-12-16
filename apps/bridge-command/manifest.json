@@ -1,1 +1,1 @@
-{"name":"Bridge Command","short_name":"Bridge指示","category":"ツール","start_url":"./","scope":"./","display":"standalone","background_color":"#14171d","theme_color":"#14171d","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{"name":"Bridge Command","short_name":"Bridge指示","category":"ツール","start_url":"./","scope":"./","display":"standalone","background_color":"#14171d","theme_color":"#14171d","icons":[{"src":"icon.svg?v=5","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
