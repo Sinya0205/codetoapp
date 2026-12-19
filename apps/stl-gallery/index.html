@@ -26,7 +26,7 @@ input[type="password"], input[type="text"], textarea {
 #box footer{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 #box .ok{background:#296cdc}#box .danger{background:#a6324a}
 body.remote #send3d{display:none!important}
-</style></head><body><header><div><h1>STL Gallery</h1><small>3D Model Viewer · v7.3</small></div><label class="file">STLを開く<input id="file" type="file" ></label><button id="openPrivate">限定一覧</button></header><main><div id="view"><div id="empty"><b>STL Gallery</b><p>STLファイルを読み込んで<br>360°回転・ズームで鑑賞</p></div></div><div class="panel"><div id="info">ファイルは端末内で処理されます</div><div class="controls"><select id="styleMode" aria-label="表示スタイル"><option>通常3D</option><option>鉛筆スケッチ</option><option>ブループリント</option><option>漫画・インク</option></select><button data-view="iso">立体</button><button data-view="front">正面</button><button data-view="top">上面</button><button data-view="side">側面</button><button id="spin">自動回転</button><button id="wire">ワイヤー</button></div><div class="controls"><span>モデル色</span><input id="color" type="color" value="#349be8"><span>光沢</span><input id="shine" type="range" min="0" max="100" value="45"><button id="shot">PNG保存</button><button id="fit">全体表示</button><button id="save">モデル保存</button><button id="send3d">3D共有</button><button id="library">保存一覧</button></div></div><section id="libraryPanel" hidden><div class="libhead"><strong>保存したモデル</strong><button id="closeLibrary">閉じる</button></div><div class="controls"><select id="folderSelect"></select><button id="newFolder">＋フォルダ</button><button id="renameFolder">名前編集</button><button id="deleteFolder">フォルダ削除</button></div><div class="controls"><button id="exportBackup">バックアップ書き出し</button><label class="file">バックアップ復元<input id="importBackup" type="file" accept=".json,application/json"></label></div><div id="storageStatus" class="hint"></div><div id="modelList"></div><p class="hint">保存先はこの端末内です。ブラウザのデータを消すと失われる場合があります。</p></section><section id="private" hidden>
+</style></head><body><header><div><h1>STL Gallery</h1><small>3D Model Viewer · v7.4</small></div><label class="file">STLを開く<input id="file" type="file" ></label><button id="openPrivate">限定一覧</button></header><main><div id="view"><div id="empty"><b>STL Gallery</b><p>STLファイルを読み込んで<br>360°回転・ズームで鑑賞</p></div></div><div class="panel"><div id="info">ファイルは端末内で処理されます</div><div class="controls"><select id="styleMode" aria-label="表示スタイル"><option>通常3D</option><option>鉛筆スケッチ</option><option>ブループリント</option><option>漫画・インク</option></select><button data-view="iso">立体</button><button data-view="front">正面</button><button data-view="top">上面</button><button data-view="side">側面</button><button id="spin">自動回転</button><button id="wire">ワイヤー</button></div><div class="controls"><span>モデル色</span><input id="color" type="color" value="#349be8"><span>光沢</span><input id="shine" type="range" min="0" max="100" value="45"><button id="shot">PNG保存</button><button id="fit">全体表示</button><button id="save">モデル保存</button><button id="send3d">3D共有</button><button id="library">保存一覧</button></div></div><section id="libraryPanel" hidden><div class="libhead"><strong>保存したモデル</strong><button id="closeLibrary">閉じる</button></div><div class="controls"><select id="folderSelect"></select><button id="newFolder">＋フォルダ</button><button id="renameFolder">名前編集</button><button id="deleteFolder">フォルダ削除</button></div><div class="controls"><button id="exportBackup">バックアップ書き出し</button><label class="file">バックアップ復元<input id="importBackup" type="file" accept=".json,application/json"></label></div><div id="storageStatus" class="hint"></div><div id="modelList"></div><p class="hint">保存先はこの端末内です。ブラウザのデータを消すと失われる場合があります。</p></section><section id="private" hidden>
 <div class="libhead"><strong>限定ギャラリー</strong><button id="back" hidden>表示に戻る</button></div>
 <form id="login" class="controls"><select id="role" aria-label="権限"><option value="viewer">閲覧者</option><option value="admin">管理者</option></select><input type="password" id="pass" required autocomplete="current-password" placeholder="パスワード"><button>ログイン</button></form>
 <div id="catalog" hidden>
@@ -372,6 +372,55 @@ if(remote){
 }
 
 if(!remote)storageCheck().catch(()=>{});
-if(!remote)resumeLibrary().catch(()=>{if(!mesh)$('#info').textContent='前回のモデルを復元できませんでした。保存一覧を確認してください。'})
+// Declarative models only. Dimensions are full extents, Y up.
+async function makeModel({name,parts}){
+ if(!Array.isArray(parts)||!parts.length||parts.length>64||typeof name!=='string'||!/^[-_\p{L}\p{N} ]{1,60}$/u.test(name))throw Error('モデル名・部品数を確認してください')
+ const shapes={
+  ball:()=>new THREE.SphereGeometry(.5,64,40),
+  box:()=>new THREE.BoxGeometry(),
+  cylinder:()=>new THREE.CylinderGeometry(.5,.5,1,80),
+  cone:()=>new THREE.ConeGeometry(.5,1,80),
+  ring:()=>new THREE.TorusGeometry(.4,.1,24,80)
+ }
+ const pieces=[]
+ let count=0
+ for(const part of parts){
+  if(!Array.isArray(part)||![7,10].includes(part.length)||!Object.hasOwn(shapes,part[0])||typeof part[0]!=='string'||!part.slice(1).every(v=>Number.isFinite(v)&&Math.abs(v)<=10000)||part.slice(4,7).some(v=>v<.01))throw Error('部品の形状・寸法を確認してください')
+  const [kind,x,y,z,w,h,d,a=0,b=0,c=0]=part
+  const geo=shapes[kind]().scale(w,h,d)
+  geo.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...[a,b,c].map(THREE.MathUtils.degToRad))))
+  geo.translate(x,y,z)
+  count+=geo.index.count/3
+  pieces.push(geo)
+ }
+ const bytes=new ArrayBuffer(84+50*count),dv=new DataView(bytes)
+ dv.setUint32(80,count,true)
+ let offset=84
+ const tri=new THREE.Triangle(),normal=new THREE.Vector3()
+ for(const geo of pieces){
+  const idx=geo.index.array
+  for(let i=0;i<idx.length;i+=3){
+   tri.setFromAttributeAndIndices(geo.attributes.position,idx[i],idx[i+1],idx[i+2])
+   tri.getNormal(normal)
+   for(const v of [normal,tri.a,tri.b,tri.c]){
+    dv.setFloat32(offset,v.x,true);dv.setFloat32(offset+4,v.y,true);dv.setFloat32(offset+8,v.z,true);offset+=12
+   }
+   offset+=2
+  }
+  geo.dispose()
+ }
+ await loadBuffer(bytes,name+'.stl')
+}
+function openRecipe(){
+ if(remote||!location.hash.startsWith('#duo='))return false
+ try{
+  if(location.hash.length>8100)throw Error('設計データが長すぎます')
+  const model=JSON.parse(decodeURIComponent(location.hash.slice(5)))
+  makeModel(model).catch(e=>notice(e.message))
+ }catch{notice('3D設計データを読み込めませんでした')}
+ return true
+}
+window.addEventListener('hashchange',openRecipe)
+if(!remote&&!openRecipe())resumeLibrary().catch(()=>{if(!mesh)$('#info').textContent='前回のモデルを復元できませんでした。保存一覧を確認してください。'})
 if(!remote&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
