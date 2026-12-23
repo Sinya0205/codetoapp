@@ -1,10 +1,10 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201329"><title>お祭り射的</title><style>*{box-sizing:border-box}body{margin:0;background:#170e21;color:#fff4db;font-family:system-ui,-apple-system,sans-serif}main{max-width:950px;margin:auto;padding:12px}header{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:clamp(23px,5vw,36px);margin:8px 0}button{font:inherit;background:#f8b643;color:#381b22;border:0;border-radius:12px;padding:10px 16px;font-weight:800}button:active{transform:scale(.97)}.hud{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.hud span{background:#362038;border:1px solid #68445b;border-radius:12px;padding:9px 12px;flex:1;text-align:center;font-weight:750}.frame{border:7px solid #9b4932;border-radius:15px;box-shadow:0 12px 0 #4d2230,0 24px 40px #0008;overflow:hidden;background:#24192b}canvas{display:block;width:100%;height:auto;touch-action:none}p{color:#e2c9bb;line-height:1.6}.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:18px 0}.pill{font-size:13px;background:#58314b;border-radius:30px;padding:7px 11px}#msg{font-weight:800;color:#ffe397;min-height:26px}a{color:#ffd18b}#invite{display:grid;gap:6px;margin-bottom:10px}#invite button{justify-self:start}button:disabled{opacity:.55}[hidden]{display:none!important}body{background:radial-gradient(ellipse at top,#522143,#180f24 68%)}button{font-size:14px;padding:10px 12px;touch-action:manipulation}button:disabled{opacity:.68}h1{color:#ffe8b3;letter-spacing:.04em}.hud{gap:4px;margin:6px 0}.hud span{font-size:14px;padding:7px 2px;white-space:nowrap}.mine{outline:2px solid #ffcb43}#rank{font-weight:bold;color:#ffda77}#guns{display:flex;gap:5px;margin:8px 0}#guns button{flex:1;background:#482d48;color:#fff0dc;padding:10px 0;border:1px solid #805576}#guns [aria-pressed=true]{background:#ffc854;color:#35142e}#goal{font-size:13px;color:#ffe6cf}#roomstatus{flex-basis:100%;font-size:13px}#invite{font-size:12px}#invite a{line-height:1.4}.bar{flex-wrap:wrap;gap:5px;margin-bottom:5px}#msg{font-size:14px}.frame{margin-top:8px}#modes{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#modes button{background:#503049;color:#ffeaba;border:1px solid #ad6272}#modes #host{background:#cf334b;color:white}p{font-size:14px}summary{color:#ffd38b;cursor:pointer}@media(max-width:450px){main{padding:8px}.hud span{font-size:12px}button{padding:9px 8px;font-size:13px}.frame{border-width:4px}#guns button{font-size:12px}}</style></head><body><main><header><h1>🏮 お祭り射的</h1><button id="reset">もう一回！</button></header><div class="hud"><span>🎯 得点 <b id="score">0</b></span><span>🔫 残り <b id="ammo">12</b> 発</span><span>🎁 景品 <b id="won">0</b></span><span>👤 <b id="turn">1P</b></span></div><div class="hud" id="scoreboard"></div><div id="rank"></div><div id="guns"><button id="gun0"></button><button id="gun1"></button><button id="gun2"></button></div><div id="goal"></div><div id="modes"><button id="switch"></button><button id="host">部屋を作る</button><button id="join">招待URLで参加</button><button hidden id="leave">退出</button><span role="status" id="roomstatus">1台でも遊べる・最大4台で同時射撃</span></div><div id="invite" style="overflow-wrap:anywhere"></div><div class="frame"><canvas id="game" width="900" height="630" aria-label="お祭り射的ゲーム"></canvas></div><div class="bar"><span class="pill">下へ引いて離す！</span><span id="msg" aria-live="polite"></span></div>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201329"><title>お祭り射的</title><style>*{box-sizing:border-box}body{margin:0;background:#170e21;color:#fff4db;font-family:system-ui,-apple-system,sans-serif}main{max-width:950px;margin:auto;padding:12px}header{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:clamp(23px,5vw,36px);margin:8px 0}button{font:inherit;background:#f8b643;color:#381b22;border:0;border-radius:12px;padding:10px 16px;font-weight:800}button:active{transform:scale(.97)}.hud{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.hud span{background:#362038;border:1px solid #68445b;border-radius:12px;padding:9px 12px;flex:1;text-align:center;font-weight:750}.frame{border:7px solid #9b4932;border-radius:15px;box-shadow:0 12px 0 #4d2230,0 24px 40px #0008;overflow:hidden;background:#24192b}canvas{display:block;width:100%;height:auto;touch-action:none}p{color:#e2c9bb;line-height:1.6}.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:18px 0}.pill{font-size:13px;background:#58314b;border-radius:30px;padding:7px 11px}#msg{font-weight:800;color:#ffe397;min-height:26px}a{color:#ffd18b}#invite{display:grid;gap:6px;margin-bottom:10px}#invite button{justify-self:start}button:disabled{opacity:.55}[hidden]{display:none!important}body{background:radial-gradient(ellipse at top,#522143,#180f24 68%)}button{font-size:14px;padding:10px 12px;touch-action:manipulation}button:disabled{opacity:.68}h1{color:#ffe8b3;letter-spacing:.04em}.hud{gap:4px;margin:6px 0}.hud span{font-size:14px;padding:7px 2px;white-space:nowrap}.mine{outline:2px solid #ffcb43}#rank{font-weight:bold;color:#ffda77}#guns{display:flex;gap:5px;margin:8px 0}#guns button{flex:1;background:#482d48;color:#fff0dc;padding:10px 0;border:1px solid #805576}#guns [aria-pressed=true]{background:#ffc854;color:#35142e}#goal{font-size:13px;color:#ffe6cf}#roomstatus{flex-basis:100%;font-size:13px}#invite{font-size:12px}#invite a{line-height:1.4}.bar{flex-wrap:wrap;gap:5px;margin-bottom:5px}#msg{font-size:14px}.frame{margin-top:8px}#modes{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#modes button{background:#503049;color:#ffeaba;border:1px solid #ad6272}#modes #host{background:#cf334b;color:white}p{font-size:14px}summary{color:#ffd38b;cursor:pointer}@media(max-width:450px){main{padding:8px}.hud span{font-size:12px}button{padding:9px 8px;font-size:13px}.frame{border-width:4px}#guns button{font-size:12px}}#timing{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #985263;background:#33192e;border-radius:14px;margin:8px 0}#clock{font-size:19px;font-weight:900;flex:1;font-variant-numeric:tabular-nums}#seconds{color:white;background:#54304c;border:1px solid #be826b;padding:8px;font-size:16px;border-radius:10px}#go{background:#ffce58}#invite[hidden]{display:none}#modes{margin:6px 0}</style></head><body><main><header><h1>🏮 お祭り射的</h1><button id="reset">もう一回！</button></header><div class="hud"><span>🎯 得点 <b id="score">0</b></span><span id="stock">🔫 残り <b id="ammo">12</b> 発</span><span>🎁 景品 <b id="won">0</b></span><span>👤 <b id="turn">1P</b></span></div><div class="hud" id="scoreboard"></div><div id="rank"></div><div id="guns"><button id="gun0"></button><button id="gun1"></button><button id="gun2"></button></div><div id="goal"></div><div id="modes"><button id="switch"></button><button id="host">部屋を作る</button><button id="join">招待URLで参加</button><button hidden id="leave">退出</button><span role="status" id="roomstatus">通信対戦は30秒・1分の撃ち放題！</span></div><div id="invite" style="overflow-wrap:anywhere"></div><div id="timing" hidden><b id="clock" role="timer"></b><select id="seconds" aria-label="対戦時間"><option value="30">30秒</option><option value="60">1分</option></select><button id="go">スタート</button></div><div class="frame"><canvas id="game" width="900" height="630" aria-label="お祭り射的ゲーム"></canvas></div><div class="bar"><span class="pill">下へ引いて離す！</span><span id="msg" aria-live="polite"></span></div>
 <details open><summary>遊び方・景品のねらい方</summary>
 <p>画面の好きな場所から下に引き、左右に角度をつけて離そう。上から左・右・左に流れるよ。少し先を狙って強く引こう。特大は端が狙い目！手前のすき間から奥へ！</p>
 <p>手前 100点 ／ 中段 200点 ／ 奥 350点<br>★ 極小は＋300点、重い特大は＋400点。</p>
 <p>ひとりは10発。累計500点で3方向の拡散弾、1500点で狙った方向の景品を追う追尾弾。獲得した弾は何度でも使えます。</p>
-<p>通信対戦は最大4人で各5発。全員が撃ち終えると順位発表！ ひとりと通信対戦の自分の得点は、このブラウザに保存。1台で4人交代は各3発で累計対象外です。</p></details><p><a href="./index.html">← みんなの遊び場に戻る</a></p></main><script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script><script>
-(()=>{const c=document.getElementById('game'),g=c.getContext('2d'),$=id=>document.getElementById(id),W=900,H=630;let score=0,ammo=12,won=0,player=0,shots=0,online=false,hostMode=false,peer=null,hostConn=null,connections=[],myPlayer=0,ammoByPlayer=[3,3,3,3],lastSync=0,playerScores=[0,0,0,0],playerWins=[0,0,0,0],drag=null,balls=[],particles=[],targets=[],last=performance.now(),shake=0,flash=0,shotId=0;
+<p>通信対戦は最大4人。部屋を作って招待し、全員がそろったら30秒か1分を選んでスタート。時間内は何発でも撃てるよ。隣の台にも届くので、流れてくる景品を先に倒そう！ ひとりと通信対戦の自分の得点は、このブラウザに保存。1台で4人交代は各3発で累計対象外です。</p></details><p><a href="./index.html">← みんなの遊び場に戻る</a></p></main><script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script><script>
+(()=>{const c=document.getElementById('game'),g=c.getContext('2d'),$=id=>document.getElementById(id),W=900,H=630;let score=0,ammo=12,won=0,player=0,shots=0,online=false,hostMode=false,peer=null,hostConn=null,connections=[],myPlayer=0,lastSync=0,playerScores=[0,0,0,0],playerWins=[0,0,0,0],drag=null,balls=[],particles=[],targets=[],last=performance.now(),shake=0,flash=0,shotId=0;
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let solo=true,finished=false,active=[0],gameId='',gun=0,pointerStart;
 const storage='matsuri-stars-v1';
@@ -34,36 +34,89 @@ function settle(){
  try{localStorage.setItem(storage,total);sessionStorage.setItem(key+'-reward',JSON.stringify({id:gameId,seat:myPlayer,points}))}catch{}
  rewards()
 }
-// One lap spans seven equally spaced prize slots.
-const beltSpeed=[-1.36,1.04,-.76],lap=840;
+// The host owns the deadline. Clients estimate it from remaining time, independent of clock offsets.
+const colors=['#ff7e8f','#60e5ff','#ffd34c','#8af69a'];
+const beltSpeed=[-1.36,1.04,-.76];
+let lap=840,duration=30,endAt=0,nextShot=[0,0,0,0];
+const camera=i=>online?360*Math.max(0,active.indexOf(i)):0;
+function running(){const ms=endAt-Date.now();return online&&ready&&!finished&&ms>0&&ms<=duration*1000}
+function clockUI(){
+ if(!online)return;
+ const left=endAt?Math.max(0,Math.ceil((endAt-Date.now())/1000)):duration;
+ const label=finished?'終了':!endAt?'待機中':left>duration?'開始まで '+(left-duration):left===0?'判定中':'残り '+left+'秒';
+ if($('clock').textContent!==label)$('clock').textContent=label;
+ $('clock').style.color=left<=5?'#ff8796':'#ffdc73';
+}
+function matchUI(){
+ $('timing').hidden=!online;
+ $('stock').hidden=online;
+ $('invite').hidden=online&&!!endAt&&!finished;
+ $('seconds').hidden=$('go').hidden=!hostMode||!!endAt;
+ $('seconds').value=duration;
+ $('go').disabled=!ready;
+ $('reset').hidden=online&&(!hostMode||!endAt);
+ $('reset').textContent=online?'待機室へ':'もう一回！';
+ $('host').hidden=online&&!!endAt&&!finished;
+ $('join').hidden=online;
+ clockUI()
+}
+$('seconds').onchange=()=>{if(hostMode&&!endAt){duration=Number($('seconds').value);update();broadcast()}};
+$('go').onclick=()=>{
+ if(!hostMode||!ready||endAt)return;
+ session.absent.clear();round++;reset();
+ endAt=Date.now()+3000+duration*1000;
+ $('msg').textContent='時間内は何発でも！ 隣の景品も狙えるよ';
+ update();broadcast()
+};
+function stations(){
+ if(!online)return;
+ for(const i of active){
+   const x=450+camera(i)-camera(myPlayer);
+   if(x<0||x>900)continue;
+   if(i!==myPlayer){
+     rect(x-26,553,12,65,6,colors[i],3);rect(x+14,553,12,65,6,colors[i],3);
+     rect(x-22,563,44,7,3,ink);
+   }
+   if(!drag||i!==myPlayer){
+     rect(x-37,500,74,39,12,colors[i],3);text((i+1)+'P',x,529,27,ink)
+   }
+ }
+}
 let phase=[0,0,0],prediction=0;
 function moveBelts(dt){
  if(finished)return;
  phase=phase.map((v,i)=>(v+beltSpeed[i]*dt+lap)%lap);
- for(const t of targets)if(!t.removed&&!t.fall)
+ for(const t of targets)if(online||(!t.removed&&!t.fall))
    t.x=30+(t.x-30+beltSpeed[t.row]*dt+lap)%lap;
 }
 function drawPrizes(){
- g.save();g.beginPath();g.rect(30,0,lap,495);g.clip();
+ g.save();g.beginPath();g.rect(30,0,840,495);g.clip();g.translate(-camera(myPlayer),0);
  for(const t of targets){
-   drawTarget(t);
-   if(t.x<90||t.x>810){
+   if(Math.abs(t.x-camera(myPlayer)-450)<480)drawTarget(t);
+   if(t.x<90||t.x>lap-30){
      g.save();g.translate(t.x<90?lap:-lap,0);drawTarget(t);g.restore()
    }
  }
  g.restore()
 }
 function reset(){
- phase=[0,0,0];
+ phase=[0,0,0];endAt=0;nextShot.fill(0);
  finished=false;paid=0;gameId=uid();drag=null;score=won=player=shots=shotId=0;
- ammo=solo?10:12;playerScores=[0,0,0,0];playerWins=[0,0,0,0];ammoByPlayer=[5,5,5,5];
+ ammo=solo?10:12;playerScores=[0,0,0,0];playerWins=[0,0,0,0];
  active=online?[0,...connections.filter(x=>x.active).map(x=>x.player)]:solo?[0]:[0,1,2,3];
- balls=[];particles=[];targets=[];
+ active.sort((a,b)=>a-b);
+ fillStage();
+ rewards();update();$('msg').textContent=online?'全員そろったらホストがスタート！':solo?'ひとり射的・10発勝負！':'4人交代・各3発'
+}
+function fillStage(){
+ lap=online?840+360*(active.length-1):840;
+ const columns=lap/120;
+ phase=[0,0,0];balls=[];particles=[];targets=[];
  const types=['bottle','bear','robot','cat','duck','rocket'];
  const shuffle=a=>{for(let i=a.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
- const bag=shuffle(Array.from({length:21},(_,i)=>types[i%6]));
+ const bag=shuffle(Array.from({length:columns*3},(_,i)=>types[i%6]));
  for(let row=0;row<3;row++){
-   const sizes=shuffle([-1,0,0,0,0,0,1]);
+   const sizes=shuffle(Array.from({length:columns},(_,i)=>i%7===0?-1:i%7===1?1:0));
    sizes.forEach((size,col)=>{
      const h=[41,73,104][size+1]*(.88+row*.06);
      targets.push({id:targets.length,row,size,type:bag.pop(),x:90+col*120+rand(-6,6),y:154+145*row,
@@ -72,21 +125,21 @@ function reset(){
        angle:0,fall:0,depth:0,removed:false,hit:0})
    })
  }
- rewards();update();$('msg').textContent=online?'各5発・動く景品を狙おう！':solo?'ひとり射的・10発勝負！':'4人交代・各3発'
 }
 function update(){
+ matchUI();
  const me=online?myPlayer:player;
  score=playerScores[me];won=playerWins.reduce((a,b)=>a+b,0);
- $('score').textContent=score;$('ammo').textContent=online?ammoByPlayer[me]:ammo;$('won').textContent=won;
+ $('score').textContent=score;$('ammo').textContent=ammo;$('won').textContent=won;
  $('turn').textContent=online||!solo?(me+1)+'P':'ひとり';
  const board=$('scoreboard');board.hidden=!online&&solo;
- const html=playerScores.map((n,i)=>'<span class="'+(i===me?'mine':'')+'">'+(i+1)+'P '+(active.includes(i)?n+'点'+(online?'<br>残り '+ammoByPlayer[i]+'発':''):'空席')+'</span>').join('');
+ const html=playerScores.map((n,i)=>'<span class="'+(i===me?'mine':'')+'">'+(i+1)+'P '+(active.includes(i)?n+'点'+(online?'<br><b style="color:'+colors[i]+'">'+playerWins[i]+'個</b>':''):'空席')+'</span>').join('');
  if(board.dataset.last!==html){board.innerHTML=html;board.dataset.last=html}
- if(finished){settle();$('msg').textContent=online&&!hostMode?'終了！ ホストの再戦を待とう':'終了！ もう一回で新しい配置に'}
+ if(finished){settle();$('msg').textContent=online?'終了！ 待機室に戻って再戦しよう':'終了！ もう一回で新しい配置に'}
 }
 function finishCheck(){
  if(finished||balls.length||targets.some(t=>t.fall&&!t.removed))return;
- if(online?(!ready||!active.every(i=>ammoByPlayer[i]===0)||session.absent.size):ammo>0)return;
+ if(online?(!endAt||Date.now()<endAt):ammo>0)return;
  finished=true;drag=null;update();if(hostMode)broadcast()
 }
 function results(){
@@ -99,7 +152,7 @@ function results(){
    const rank=order.findIndex(k=>playerScores[k]===playerScores[i])+1;
    text(rank+'位　 '+(i+1)+'P　　 '+playerScores[i]+' 点',450,251+51*j,35,rank===1?gold:cream)
  });
- text(online&&!hostMode?'ホストの再戦を待とう':'「もう一回！」で再挑戦',450,466,26,cream)
+ text(online?(hostMode?'待機室から再戦しよう':'ホストの再戦を待とう'):'「もう一回！」で再挑戦',450,466,26,cream)
 }
 function text(s,x,y,size,color='#fff2cd',align='center'){g.fillStyle=color;g.font='bold '+size+'px system-ui';g.textAlign=align;g.fillText(s,x,y)}
 function box(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
@@ -196,21 +249,26 @@ function stage(){
  }
  box(0,546,900,84,'#8e392c');box(0,546,900,9,'#ffbb69');
  for(let i=0;i<15;i++)box(i*60,560,56,70,'#b95336');
- text('✦  大 当 た り  ✦',190,602,26,cream);text('✦  祭 り 射 的  ✦',710,602,26,cream)
+ if(!online){text('✦  大 当 た り  ✦',190,602,26,cream);text('✦  祭 り 射 的  ✦',710,602,26,cream)}
 }
-function draw(){g.clearRect(0,0,W,H);stage();g.save();g.translate(rand(-shake,shake),0);drawPrizes();g.restore();for(let p of particles){circle(p.x,p.y,p.r,p.color)}for(let b of balls){circle(b.x,b.y,9,b.seek?aqua:b.spread?gold:'#e8d5aa');circle(b.x-2,b.y-2,2,'#fff6d6')}const ox=450,oy=588;g.lineCap='round';g.strokeStyle='#6d3e26';g.lineWidth=19;g.beginPath();g.moveTo(ox-22,620);g.lineTo(ox-22,oy-32);g.moveTo(ox+22,620);g.lineTo(ox+22,oy-32);g.stroke();g.strokeStyle='#d3a35d';g.lineWidth=8;g.beginPath();g.moveTo(ox-22,oy-32);g.lineTo(ox+22,oy-32);g.stroke();if(drag){const dx=drag.x-ox,dy=drag.y-oy;g.strokeStyle='#f6d9a3';g.lineWidth=5;g.beginPath();g.moveTo(ox-22,oy-32);g.lineTo(drag.x,drag.y);g.lineTo(ox+22,oy-32);g.stroke();circle(drag.x,drag.y,10,'#e7c18b');const power=clamp(Math.hypot(dx,dy)/170,0,1);text('POWER '+Math.round(power*100)+'%',ox,530,24,'#ffec8d');g.strokeStyle='#fff6b2aa';g.setLineDash([8,8]);g.lineWidth=3;g.beginPath();g.moveTo(ox,oy);g.lineTo(ox-dx*.53,oy-dy*.53);g.stroke();
+function draw(){g.clearRect(0,0,W,H);stage();g.save();g.translate(rand(-shake,shake),0);drawPrizes();g.restore();stations();g.save();g.translate(-camera(myPlayer),0);for(let p of particles){circle(p.x,p.y,p.r,p.color)}for(let b of balls){if(online){
+ g.strokeStyle=colors[b.owner];g.lineWidth=6;g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x-1.8*b.vx,b.y-1.8*b.vy);g.stroke()
+}circle(b.x,b.y,9,online?colors[b.owner]:b.seek?aqua:b.spread?gold:'#e8d5aa');circle(b.x-2,b.y-2,2,'#fff6d6')}g.restore();const ox=450,oy=588;g.lineCap='round';g.strokeStyle='#6d3e26';g.lineWidth=19;g.beginPath();g.moveTo(ox-22,620);g.lineTo(ox-22,oy-32);g.moveTo(ox+22,620);g.lineTo(ox+22,oy-32);g.stroke();g.strokeStyle='#d3a35d';g.lineWidth=8;g.beginPath();g.moveTo(ox-22,oy-32);g.lineTo(ox+22,oy-32);g.stroke();if(drag){const dx=drag.x-ox,dy=drag.y-oy;g.strokeStyle='#f6d9a3';g.lineWidth=5;g.beginPath();g.moveTo(ox-22,oy-32);g.lineTo(drag.x,drag.y);g.lineTo(ox+22,oy-32);g.stroke();circle(drag.x,drag.y,10,'#e7c18b');const power=clamp(Math.hypot(dx,dy)/170,0,1);text('POWER '+Math.round(power*100)+'%',ox,530,24,'#ffec8d');g.strokeStyle='#fff6b2aa';g.setLineDash([8,8]);g.lineWidth=3;g.beginPath();g.moveTo(ox,oy);g.lineTo(ox-dx*.53,oy-dy*.53);g.stroke();
 if(solo&&!online&&gun===1)for(const a of [-.2,.2]){
  g.beginPath();g.moveTo(ox,oy);g.lineTo(ox-(dx*Math.cos(a)-dy*Math.sin(a))*.48,oy-(dy*Math.cos(a)+dx*Math.sin(a))*.48);g.stroke()
 }
-g.setLineDash([])}if(flash>0){box(0,0,W,H,'rgba(255,230,130,'+(flash*.1)+')')}if(finished)results()}
+g.setLineDash([])}if(flash>0){box(0,0,W,H,'rgba(255,230,130,'+(flash*.1)+')')}if(finished)results();
+else if(online&&endAt>Date.now()+duration*1000){
+ circle(450,296,74,'#24122bee');text(String(Math.ceil((endAt-Date.now())/1000)-duration),450,326,88,gold)
+}}
 function point(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
-c.addEventListener('pointerdown',e=>{if(finished||drag||(online&&!ready))return;if((online?ammoByPlayer[myPlayer]:ammo)<=0)return;const p=point(e);pointerStart=p;drag={pointer:e.pointerId,x:450,y:588};c.setPointerCapture(e.pointerId)});
+c.addEventListener('pointerdown',e=>{if(finished||drag||(online&&!ready))return;if(online?!running():ammo<=0)return;const p=point(e);pointerStart=p;drag={pointer:e.pointerId,x:450,y:588};c.setPointerCapture(e.pointerId)});
 c.addEventListener('pointermove',e=>{if(drag?.pointer!==e.pointerId)return;const p=point(e),dx=p.x-pointerStart.x,dy=p.y-pointerStart.y,len=Math.hypot(dx,dy),scale=Math.min(1,175/Math.max(1,len));drag={pointer:e.pointerId,x:450+dx*scale,y:588+dy*scale}});
 c.addEventListener('pointerup',e=>{if(drag?.pointer!==e.pointerId)return;const dx=450-drag.x,dy=588-drag.y,power=Math.hypot(dx,dy);drag=null;if(power<25)return;fire(dx,dy,online?myPlayer:player)});
-c.addEventListener('pointercancel',e=>{if(drag?.pointer===e.pointerId)drag=null});function fire(dx,dy,owner){let power=Math.hypot(dx,dy);if(finished||power<25||power>185||owner<0||owner>3)return;if(online&&!hostMode){if(ready)send(hostConn,{type:'fire',dx,dy,seq:++seq,round});return}if(online){if(ammoByPlayer[owner]<=0)return;ammoByPlayer[owner]--}else{if(ammo<=0)return;ammo--;shots++}const mode=!online&&solo?gun:0;
+c.addEventListener('pointercancel',e=>{if(drag?.pointer===e.pointerId)drag=null});function fire(dx,dy,owner){let power=Math.hypot(dx,dy);if(finished||power<25||power>185||owner<0||owner>3)return;if(online&&!running())return;if(online&&!hostMode){if(ready)send(hostConn,{type:'fire',dx,dy,seq:++seq,round});return}if(online){if(Date.now()<nextShot[owner]||!active.includes(owner))return;nextShot[owner]=Date.now()+180}else{if(ammo<=0)return;ammo--;shots++}const mode=!online&&solo?gun:0;
  const speed=clamp(power/10,3,19),angle=Math.atan2(dy,dx);
  for(const offset of mode===1?[-.20,0,.20]:[0]){
-  balls.push({x:450,y:575,vx:Math.cos(angle+offset)*speed,vy:Math.sin(angle+offset)*speed,age:0,hit:new Set(),id:++shotId,owner,spread:mode===1,seek:mode===2})
+  balls.push({x:450+camera(owner),y:575,vx:Math.cos(angle+offset)*speed,vy:Math.sin(angle+offset)*speed,age:0,hit:new Set(),id:++shotId,owner,spread:mode===1,seek:mode===2})
  }
  update()
 }
@@ -227,17 +285,23 @@ function home(b,dt){
  if(best!==null){const next=a+clamp(best,-.14*dt,.14*dt);b.vx=Math.cos(next)*speed;b.vy=Math.sin(next)*speed}
 }
 function impact(t,b,dx){if(navigator.vibrate)navigator.vibrate(55);const speed=Math.hypot(b.vx,b.vy),localX=dx/(t.w*.5),height=clamp((t.y-b.y)/t.h,0,1),leverage=.80+height*.72,offset=.48+Math.abs(localX)*.84,force=speed*leverage*offset/t.mass;const threshold=8.8;t.hit=1;shake=5;for(let i=0;i<12;i++)particles.push({x:b.x,y:b.y,vx:rand(-4,4),vy:rand(-5,2),life:rand(15,30),r:rand(2,5),color:i%2?'#ffda71':'#ffffff'});if(force>threshold){t.fall=1;t.angle=(localX>=0?1:-1)*.03;playerScores[b.owner]+=t.points;playerWins[b.owner]++;settle();$('msg').textContent='🎉 '+t.points+'点！ 景品ゲット！';flash=2}else{$('msg').textContent='惜しい！ 当たったけど倒れない！';t.angle=(localX>=0?1:-1)*.1}update()}
-function step(dt){moveBelts(dt);shake*=.8**dt;flash*=.85**dt;for(let t of targets){if(t.removed)continue;if(t.fall){t.angle+=Math.sign(t.angle)*dt*.07;t.depth+=dt*2.8;if(Math.abs(t.angle)>1.4||t.depth>95)t.removed=true}else t.angle*=.82**dt}for(let b of balls){if(b.seek&&!b.hit.size)home(b,dt);b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=.11*dt;for(let t of targets){if(t.removed||t.fall||b.hit.has(t.id))continue;if(b.x<30||b.x>870)continue;
+function step(dt){moveBelts(dt);shake*=.8**dt;flash*=.85**dt;for(let t of targets){if(t.removed){
+   if(online&&running()&&(t.wait-=dt)<=0){
+     t.fall=t.hit=t.depth=t.angle=0;t.removed=false;
+     t.type=['bottle','bear','robot','cat','duck','rocket'][Math.floor(rand(0,6))];
+   }
+   continue
+ }if(t.fall){t.angle+=Math.sign(t.angle)*dt*.07;t.depth+=dt*2.8;if(Math.abs(t.angle)>1.4||t.depth>95){t.removed=true;t.wait=130}}else t.angle*=.82**dt}for(let b of balls){if(b.seek&&!b.hit.size)home(b,dt);b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=.11*dt;for(let t of targets){if(t.removed||t.fall||b.hit.has(t.id))continue;if(b.x<30||b.x>lap+30)continue;
  const dx=b.x-t.x-lap*Math.round((b.x-t.x)/lap);
- if(Math.abs(dx)<t.w*.48&&b.y>t.y-t.h&&b.y<t.y){b.hit.add(t.id);impact(t,b,dx);b.vx*=.22;b.vy=-Math.abs(b.vy)*.25}}}balls=balls.filter(b=>b.age<160&&b.y<650&&b.x>-30&&b.x<930);if(!online&&!solo&&shots>=3&&ammo>0&&balls.length===0){player=Math.min(3,player+1);shots=0;update();$('msg').textContent='次は '+(player+1)+'P の番！'}for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.16*dt;p.life-=dt}particles=particles.filter(p=>p.life>0)}
+ if(Math.abs(dx)<t.w*.48&&b.y>t.y-t.h&&b.y<t.y){b.hit.add(t.id);impact(t,b,dx);b.vx*=.22;b.vy=-Math.abs(b.vy)*.25}}}balls=balls.filter(b=>b.age<160&&b.y<650&&b.x>-30&&b.x<lap+90);if(!online&&!solo&&shots>=3&&ammo>0&&balls.length===0){player=Math.min(3,player+1);shots=0;update();$('msg').textContent='次は '+(player+1)+'P の番！'}for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.16*dt;p.life-=dt}particles=particles.filter(p=>p.life>0)}
 let session=null,round=0,seq=0,ready=false;
 const status=s=>$('roomstatus').textContent=s;
 const uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(36)).join('');
-const key='shooting4:'+location.pathname;
+const key='shooting6:'+location.pathname;
 function save(v){try{sessionStorage.setItem(key,JSON.stringify(v))}catch{}}
 function read(){try{return JSON.parse(sessionStorage.getItem(key))}catch{return null}}
 function state(){
-  return {type:'state',round,gameId,phase,active,finished,targets,balls:balls.map(({hit,...b})=>b),playerScores,playerWins,ammoByPlayer};
+  return {type:'state',remaining:endAt?Math.max(0,endAt-Date.now()):null,duration,lap,round,gameId,phase,active,finished,targets,balls:balls.map(({hit,...b})=>b),playerScores,playerWins};
 }
 function send(conn,data){
   if(!conn?.open)return false;
@@ -248,6 +312,7 @@ function broadcast(){
   for(const x of connections)if(x.active)send(x.conn,data);
 }
 function loop(now){
+  clockUI();
   const dt=Math.min(2.5,(now-last)/16.67);last=now;
   if(!online||hostMode){const n=Math.ceil(dt*2);for(let j=0;j<n;j++)step(dt/n);finishCheck()}
   else if(ready&&prediction<5){
@@ -295,11 +360,11 @@ function accept(s,conn){
   function remove(){
     if(!live())return;
     connections=connections.filter(y=>y!==x);
-    if(x.active&&!finished){
+    if(x.active&&!endAt){
       if(x.left)active=active.filter(i=>i!==x.player);
       else s.absent.set(x.player,Date.now()+15000);
     }
-    conn.close();count();update();
+    if(x.active&&!endAt&&x.left)fillStage();conn.close();count();update();
   }
   x.remove=remove;
   conn.on('close',remove);conn.on('error',remove);
@@ -310,14 +375,15 @@ function accept(s,conn){
     const free=i=>!connections.some(y=>y.player===i);
     const prev=s.seats.indexOf(token);
     const seat=prev>0&&free(prev)?prev:[1,2,3].find(i=>free(i)&&!s.absent.has(i))??[1,2,3].find(free);
-    if(!seat||(finished&&(!active.includes(seat)||prev!==seat))){send(conn,{type:finished?'over':'full'});return}
+    if(endAt&&seat&&prev!==seat){send(conn,{type:'busy'});return}
+    if(!seat||(endAt&&(!active.includes(seat)||prev!==seat))){send(conn,{type:finished?'over':'full'});return}
     s.absent.delete(seat);
     if(s.seats[seat]!==token){
       if(finished)return;
       playerScores[seat]=playerWins[seat]=0;
       balls=balls.filter(b=>b.owner!==seat);
     }
-    if(!active.includes(seat))active.push(seat);
+    if(!active.includes(seat)){active.push(seat);if(!endAt)fillStage()}
     active.sort((a,b)=>a-b);update();
     s.seats[seat]=token;x.player=seat;x.active=true;x.time=Date.now();
     send(conn,{type:'welcome',player:seat});send(conn,state());count();
@@ -341,21 +407,24 @@ function connect(s,p){
   conn.on('data',d=>{
     if(!live())return;
     s.time=Date.now();
+    if(d?.type==='busy')return leave('対戦中です。待機室に戻ったら参加してください');
     if(d?.type==='over')return leave('この対戦は終了しました');
     if(d?.type==='full')return leave('満員です（最大4台）');
     if(d?.type==='ended')return leave('ホストが退出しました');
     if(d?.type==='welcome'){seat=d.player;return}
     if(d?.type!=='state'||![1,2,3].includes(seat))return;
-    if(round!==d.round)drag=null;
+    if(round!==d.round||!ready){
+      drag=null;$('msg').textContent=d.remaining===null?'ホストのスタートを待とう':'時間内は何発でも！ 隣の景品も狙えるよ'
+    }
+    endAt=d.remaining===null?0:Date.now()+d.remaining;duration=d.duration;lap=d.lap;
     myPlayer=seat;
     prediction=0;
     if(gameId!==d.gameId){paid=0;drag=null}
-    ({targets,balls,playerScores,playerWins,ammoByPlayer,round,gameId,phase,finished,active}=d);
+    ({targets,balls,playerScores,playerWins,round,gameId,phase,finished,active}=d);
     settle();
-    if(ready&&round!==undefined&&$('msg').textContent.includes('終了')&&!finished)$('msg').textContent='各5発・動く景品を狙おう！';
     if(!ready){
       ready=true;s.attempt=0;status((seat+1)+'P 接続中・ホストと同期済み');
-      $('msg').textContent='輪ゴムを引いて同時に撃とう！';
+
     }
     update();
   });
@@ -378,7 +447,7 @@ function openPeer(s){
   p.on('open',()=>{
     if(!live())return;
     s.offline=0;
-    if(hostMode){ready=true;s.attempt=0;invite(s);count()}
+    if(hostMode){ready=true;s.attempt=0;invite(s);count();matchUI()}
     else if(!hostConn)connect(s,p);else if(ready)status((myPlayer+1)+'P 接続中・ホストと同期済み');
   });
   p.on('connection',conn=>{
@@ -406,8 +475,9 @@ function start(id,host,token=uid(),snapshot){
   leave();online=true;hostMode=host;reset();round++;seq=0;
   const s=session={id,token,seats:[null],absent:new Map(),attempt:0};
   if(host&&snapshot){
-    ({targets,playerScores,playerWins,ammoByPlayer,round,gameId,phase,finished,active}=snapshot);
-    if(!finished)for(const i of active)if(i)s.absent.set(i,Date.now()+15000);
+    ({endAt,duration,lap}=snapshot);
+    ({targets,playerScores,playerWins,round,gameId,phase,finished,active}=snapshot);
+    if(!endAt)for(const i of active)if(i)s.absent.set(i,Date.now()+15000);
     balls=snapshot.balls.map(b=>({...b,hit:new Set(b.hit)}));s.seats=snapshot.seats;update();
   }
   save({id,host,token});
@@ -418,7 +488,7 @@ function start(id,host,token=uid(),snapshot){
   $('leave').hidden=false;$('reset').disabled=!host;
   if(host)$('host').textContent='部屋を作り直す';
   status(host?'部屋を作成中…':'ホストに接続中…');
-  $('msg').textContent='各自5発・4台同時射撃';
+  if(!snapshot)$('msg').textContent='全員そろったらホストがスタート！';
   s.timer=setInterval(()=>{
     if(session!==s||s.retry)return;
     const now=Date.now();
@@ -428,7 +498,7 @@ function start(id,host,token=uid(),snapshot){
     }
     if(host){
       for(const [i,end] of s.absent)if(now>end){
-        s.absent.delete(i);active=active.filter(k=>k!==i);update()
+        s.absent.delete(i);active=active.filter(k=>k!==i);fillStage();update()
       }
       for(const x of connections)if(now-x.time>12000)x.remove();
     }else send(hostConn,{type:'ping'});
@@ -451,7 +521,7 @@ $('join').onclick=()=>{
 $('reset').onclick=()=>{
   if(online&&!hostMode)return;
   drag=null;session?.absent.clear();round++;reset();
-  if(hostMode){$('msg').textContent='各自5発・4台同時射撃';broadcast()}
+  if(hostMode)broadcast()
 };
 function boot(){
   const saved=read(),id=new URL(location.href).searchParams.get('room');
@@ -460,7 +530,7 @@ function boot(){
 }
 addEventListener('pagehide',()=>{
   if(hostMode)save({id:session.id,host:true,token:session.token,snapshot:{
-    ...state(),seats:session.seats,balls:balls.map(b=>({...b,hit:[...b.hit]}))
+    ...state(),endAt,seats:session.seats,balls:balls.map(b=>({...b,hit:[...b.hit]}))
   }});
   dispose();
 });
