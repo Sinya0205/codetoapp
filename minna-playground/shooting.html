@@ -65,7 +65,7 @@ function matchUI(){
 $('seconds').onchange=()=>{if(hostMode&&!endAt){duration=Number($('seconds').value);update();broadcast()}};
 $('go').onclick=()=>{
  if(!hostMode||!ready||endAt)return;
- session.absent.clear();round++;reset();
+ round++;reset();
  endAt=Date.now()+3000+duration*1000;
  $('msg').textContent='全員で同じ景品を狙おう！ 先に倒した人が得点';
  update();broadcast()
@@ -330,14 +330,19 @@ function step(dt){moveBelts(dt);pops=pops.filter(p=>(p.life-=dt)>0);shake*=.8**d
 let loadId=0,session=null,round=0,seq=0,ready=false;
 const status=s=>$('roomstatus').textContent=s;
 const uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(36)).join('');
-const key='shooting7:'+location.pathname;
+const key='shooting8:'+location.pathname;
 function save(v){try{sessionStorage.setItem(key,JSON.stringify(v))}catch{}}
 function read(){try{return JSON.parse(sessionStorage.getItem(key))}catch{return null}}
-// Compact rows keep each real-time update within a small data-channel message.
+// Send static prize details on entry or a new round. Each frame contains
+// absolute positions, so dropping a congested frame cannot accumulate drift.
 const fields=['id','row','size','type','x','y','h','w','mass','points','color','angle','fall','depth','removed'];
-function pack(){
+const kinds=['bottle','bear','robot','cat','duck','rocket'];
+function pack(full){
  const d=state();
- d.targets=targets.map(t=>fields.map(k=>typeof t[k]==='number'?Math.round(t[k]*1000)/1000:t[k]));
+ if(full)d.targets=targets.map(t=>fields.map(k=>t[k]));
+ else delete d.targets;
+ d.motion=targets.map(t=>[Math.round(t.x*10),kinds.indexOf(t.type),t.removed?2:t.fall,Math.round(t.angle*100),Math.round(t.depth)]);
+ d.balls=balls.map(b=>[b.id,b.owner,Math.round(b.x),Math.round(b.y),Math.round(b.vx*100),Math.round(b.vy*100)]);
  d.present=active.filter(connected);d.aims=aims;d.pops=pops;
  return d
 }
@@ -348,20 +353,32 @@ function send(conn,data){
   if(!conn?.open)return false;
   try{conn.send(data);return true}catch{return false}
 }
+// Each guest drains its own queue. A slow phone must not stall the room.
 function broadcast(){
-  const data=pack();
-  for(const x of connections)if(x.active&&(x.conn.dataChannel?.bufferedAmount||0)<64000)send(x.conn,data);
+  let full,small;
+  for(const x of connections){
+    if(!x.active||!x.conn.open)continue;
+    const first=x.game!==gameId;
+    if(!first){
+      if((x.conn.dataChannel?.bufferedAmount||0)>8192)continue;
+      if(x.sent-x.ack>=4&&Date.now()-x.lastFrame<900)continue;
+    }
+    const frame=first?(full??=pack(true)):(small??=pack(false));
+    if(send(x.conn,{...frame,frame:x.sent+1})){
+      x.sent++;x.game=gameId;x.lastFrame=Date.now()
+    }
+  }
 }
 function loop(now){
   clockUI();aimSync(now);
   const dt=Math.min(2.5,(now-last)/16.67);last=now;
   if(!online||hostMode){const n=Math.ceil(dt*2);for(let j=0;j<n;j++)step(dt/n);finishCheck()}
-  else if(ready&&prediction<5){
-    const advance=Math.min(5-prediction,Math.max(0,dt));
+  else if(ready&&prediction<7){
+    const advance=Math.min(7-prediction,Math.max(0,dt));
     moveBelts(advance);prediction+=advance;
     for(const b of balls){b.x+=advance*b.vx;b.y+=advance*b.vy;b.vy+=.11*advance}
   }
-  if(hostMode&&now-lastSync>(endAt&&!finished?50:120)){lastSync=now;broadcast()}
+  if(hostMode&&now-lastSync>(endAt&&!finished?80:250)){lastSync=now;broadcast()}
   draw();requestAnimationFrame(loop);
 }
 function dispose(){
@@ -393,11 +410,12 @@ function invite(s){
 }
 function count(){
   if(!ready)return;
-  status('1P ホスト・'+(1+connections.filter(x=>x.active).length)+'/4台'+(peer.disconnected?'・招待を再接続中':''));
+  const waiting=[...session.absent.keys()].map(i=>(i+1)+'P').join('・');
+  status('1P ホスト・'+(1+connections.filter(x=>x.active).length)+'/4台'+(waiting?'・'+waiting+' 復帰待ち':'')+(peer?.disconnected?'・招待を再接続中':''));
 }
 function accept(s,conn){
   const token=conn.metadata?.token;
-  const x={conn,token,time:Date.now(),last:0};
+  const x={conn,token,time:Date.now(),last:0,sent:0,ack:0,lastFrame:0};
   connections.push(x);
   const live=()=>session===s&&connections.includes(x);
   function remove(){
@@ -406,7 +424,7 @@ function accept(s,conn){
     if(x.active)aims[x.player]=null;
     if(x.active&&!finished){
       if(x.left){active=active.filter(i=>i!==x.player);s.seats[x.player]=null}
-      else s.absent.set(x.player,Date.now()+15000);
+      else s.absent.set(x.player,Date.now()+45000);
     }
     conn.close();count();update();
   }
@@ -414,12 +432,14 @@ function accept(s,conn){
   conn.on('close',remove);conn.on('error',remove);
   conn.on('open',()=>{
     if(!live())return;
-    if(conn.metadata?.version!==7){send(conn,{type:'version'});return}
+    if(conn.metadata?.version!==8){send(conn,{type:'version'});return}
     if(typeof token!=='string'||!token||token.length>100)return remove();
-    connections.find(y=>y.active&&y.token===token)?.remove();
+    const old=connections.find(y=>y.active&&y.token===token);
+    if(old){send(old.conn,{type:'replaced'});old.remove()}
     const free=i=>!connections.some(y=>y.player===i);
     const prev=s.seats.indexOf(token);
-    const seat=prev>0&&free(prev)?prev:[1,2,3].find(i=>free(i)&&!s.absent.has(i))??[1,2,3].find(free);
+    const seat=prev>0&&free(prev)?prev:[1,2,3].find(i=>free(i)&&!s.absent.has(i));
+    if(!seat&&[1,2,3].some(free)){send(conn,{type:'reserved'});return}
     if(!seat||(finished&&(!active.includes(seat)||prev!==seat))){send(conn,{type:finished?'over':'full'});return}
     s.absent.delete(seat);
     if(s.seats[seat]!==token){
@@ -430,11 +450,17 @@ function accept(s,conn){
     if(!active.includes(seat))active.push(seat);
     active.sort((a,b)=>a-b);update();
     s.seats[seat]=token;x.player=seat;x.active=true;x.time=Date.now();
-    send(conn,{type:'welcome',player:seat});send(conn,pack());count();update();
+    send(conn,{type:'welcome',version:8,player:seat});broadcast();count();update();
   });
   conn.on('data',d=>{
     if(!live()||!x.active)return;
-    x.time=Date.now();
+    x.time=Date.now();x.probe=0;
+    if(d?.type==='ack'){
+      if(Number.isSafeInteger(d.frame)&&d.frame<=x.sent)x.ack=Math.max(x.ack,d.frame);
+      return
+    }
+    if(d?.type==='sync'){x.game=null;broadcast();return}
+    if(d?.type==='ping'){send(conn,{type:'pong'});return}
     if(d?.type==='leave'){x.left=true;return remove()}
     if(d?.type==='aim'&&d.round===round&&running()){
       if(d.a===null||(Array.isArray(d.a)&&d.a.length===2&&d.a.every(v=>Number.isFinite(v)&&Math.abs(v)<=176)))aims[x.player]=d.a;
@@ -448,7 +474,7 @@ function accept(s,conn){
 function connect(s,p){
   status('部屋に接続中…');
   let conn;
-  try{conn=hostConn=p.connect(s.id,{reliable:true,metadata:{token:s.token,version:7}})}catch{return retry(s,"部屋に接続できません")}
+  try{conn=hostConn=p.connect(s.id,{reliable:true,metadata:{token:s.token,version:8}})}catch{return retry(s,"部屋に接続できません")}
   if(!conn)return retry(s,'接続失敗');
   const live=()=>session===s&&peer===p&&hostConn===conn;
   let seat;
@@ -456,12 +482,18 @@ function connect(s,p){
   conn.on('error',()=>{if(live())retry(s,'通信エラー')});
   conn.on('data',d=>{
     if(!live())return;
-    s.time=Date.now();
+    s.time=Date.now();s.probe=0;
     if(d?.type==='version')return leave('版が違います。最新の招待URLを開いてください');
     if(d?.type==='over')return leave('この対戦は終了しました');
     if(d?.type==='full')return leave('満員です（最大4台）');
     if(d?.type==='ended')return leave('ホストが退出しました');
-    if(d?.type==='welcome'){seat=d.player;return}
+    if(d?.type==='welcome'){
+      if(d.version!==8)return leave('部屋の版が異なります。全員で最新版を開いてください');
+      seat=d.player;return
+    }
+    if(d?.type==='replaced')return leave('別の画面で同じ席に復帰しました');
+    if(d?.type==='reserved')return leave('切断した人の復帰を待っています。少し待って再参加してください');
+    if(d?.type==='probe'){send(conn,{type:'ping'});return}
     if(d?.type!=='state'||![1,2,3].includes(seat))return;
     if(round!==d.round||!ready){
       drag=null;$('msg').textContent=d.remaining===null?'ホストのスタートを待とう':'全員で同じ景品を狙おう！ 先に倒した人が得点'
@@ -469,9 +501,16 @@ function connect(s,p){
     endAt=d.remaining===null?0:Date.now()+d.remaining;duration=d.duration;lap=d.lap;
     myPlayer=seat;
     prediction=0;
+    if(!d.targets&&gameId!==d.gameId){send(conn,{type:'sync'});return}
     if(gameId!==d.gameId){paid=0;drag=null}
-    if(!Array.isArray(d.targets?.[0])||!d.present)return leave('部屋の版が異なります。全員で最新版を開いてください');
-    d.targets=d.targets.map(row=>Object.fromEntries(fields.map((k,i)=>[k,row[i]])));
+    if(d.targets)targets=d.targets.map(row=>Object.fromEntries(fields.map((k,i)=>[k,row[i]])));
+    d.targets=targets;
+    d.motion.forEach(([x,kind,mode,angle,depth],i)=>{
+      const t=targets[i];t.x=x/10;t.type=kinds[kind];t.removed=mode===2;
+      t.fall=mode===1;t.angle=angle/100;t.depth=depth;
+    });
+    d.balls=d.balls.map(([id,owner,x,y,vx,vy])=>({id,owner,x,y,vx:vx/100,vy:vy/100}));
+    if(d.frame%2===0||!ready)send(conn,{type:'ack',frame:d.frame});
     presentSeats=d.present;pops=d.pops;
     for(const i of active)if(i!==seat)aims[i]=d.aims[i];
     for(const b of d.balls)if(!balls.some(old=>old.id===b.id))kicks[b.owner]=performance.now();
@@ -495,7 +534,7 @@ function retry(s,reason){
   try{old?.destroy()}catch{}
 }
 function openPeer(s){
-  s.time=Date.now();s.offline=0;
+  s.time=Date.now();s.offline=0;s.probe=0;
   let p;
   try{p=peer=new Peer(hostMode?s.id:'guest-'+uid())}catch{return retry(s,'通信の初期化に失敗')}
   const live=()=>session===s&&peer===p;
@@ -516,6 +555,11 @@ function openPeer(s){
   p.on('close',()=>{if(live())retry(s,'通信終了')});
   p.on('error',e=>{
     if(!live())return;
+    if(!p.destroyed&&ready&&(hostMode?connections.some(x=>x.active&&x.conn.open):hostConn?.open)){
+      if(p.disconnected)s.offline=s.offline||Date.now();
+      if(hostMode)count();
+      return
+    }
     if(hostMode&&['webrtc','peer-unavailable'].includes(e.type)){
       status('参加端末の接続エラー・再参加してください');return;
     }
@@ -541,7 +585,7 @@ function start(id,host,token=uid(),snapshot){
   if(host&&snapshot){
     ({endAt,duration,lap}=snapshot);
     ({targets,playerScores,playerWins,round,gameId,phase,finished,active}=snapshot);
-    if(!finished)for(const i of active)if(i)s.absent.set(i,Date.now()+15000);
+    if(!finished)for(const i of active)if(i)s.absent.set(i,Date.now()+45000);
     balls=snapshot.balls.map(b=>({...b,hit:new Set(b.hit)}));s.seats=snapshot.seats;update();
   }
   save({id,host,token});
@@ -557,16 +601,31 @@ function start(id,host,token=uid(),snapshot){
     if(session!==s||s.retry)return;
     const now=Date.now();
     if(s.offline){
-      if(now-s.offline>10000)return retry(s,'サーバー切断');
+      const playing=host?connections.some(x=>x.active&&x.conn.open):hostConn?.open&&ready;
+      if(!playing&&now-s.offline>12000)return retry(s,'サーバー切断');
       if(peer?.disconnected)try{peer.reconnect()}catch{}
     }
     if(host){
       for(const [i,end] of s.absent)if(now>end){
-        s.absent.delete(i);if(!endAt)active=active.filter(k=>k!==i);update()
+        s.absent.delete(i);if(!endAt)active=active.filter(k=>k!==i);count();update()
       }
-      for(const x of connections)if(now-x.time>22000)x.remove();
-    }else send(hostConn,{type:'ping'});
-    if((!host||!ready)&&now-s.time>18000)retry(s,host?'サーバー応答なし':hostConn?.open?'ホスト応答なし':'通信経路を確立できません。別の回線もお試しください');
+      for(const x of connections){
+        if(!x.active){if(now-x.time>22000)x.remove();continue}
+        if(now-x.time>12000){
+          if(!x.probe){x.probe=now;send(x.conn,{type:'probe'})}
+          else if(now-x.probe>12000)x.remove()
+        }
+      }
+      // A backgrounded host may lose animation frames while RTC is healthy.
+      if(ready&&performance.now()-last>500)broadcast()
+    }else{
+      send(hostConn,{type:'ping'});
+      if(ready&&now-s.time>10000){
+        if(!s.probe){s.probe=now;send(hostConn,{type:'sync'})}
+        else if(now-s.probe>12000)retry(s,'ホスト応答なし')
+      }
+    }
+    if(!ready&&now-s.time>18000)retry(s,host?'サーバー応答なし':'部屋への接続がタイムアウトしました');
   },1500);
   openPeer(s);
 }
@@ -590,12 +649,16 @@ $('entry').onsubmit=e=>{
 };
 $('reset').onclick=()=>{
   if(online&&!hostMode)return;
-  drag=null;session?.absent.clear();round++;reset();
+  drag=null;round++;reset();
   if(hostMode)broadcast()
 };
 function boot(){
   const saved=read(),id=new URL(location.href).searchParams.get('room');
-  if(id)start(id,false,saved?.id===id?saved.token:uid());
+  if(id){
+    const nav=performance.getEntriesByType('navigation')[0];
+    const resume=saved?.id===id&&!saved.host&&(nav?.type!=='navigate'||!window.opener);
+    start(id,false,resume?saved.token:uid())
+  }
   else if(saved?.host)start(saved.id,true,saved.token,saved.snapshot);
 }
 addEventListener('pagehide',()=>{
