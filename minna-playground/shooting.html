@@ -1,9 +1,9 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201329"><title>お祭り射的</title><style>*{box-sizing:border-box}body{margin:0;background:#170e21;color:#fff4db;font-family:system-ui,-apple-system,sans-serif}main{max-width:950px;margin:auto;padding:12px}header{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:clamp(23px,5vw,36px);margin:8px 0}button{font:inherit;background:#f8b643;color:#381b22;border:0;border-radius:12px;padding:10px 16px;font-weight:800}button:active{transform:scale(.97)}.hud{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.hud span{background:#362038;border:1px solid #68445b;border-radius:12px;padding:9px 12px;flex:1;text-align:center;font-weight:750}.frame{border:7px solid #9b4932;border-radius:15px;box-shadow:0 12px 0 #4d2230,0 24px 40px #0008;overflow:hidden;background:#24192b}canvas{display:block;width:100%;height:auto;touch-action:none}p{color:#e2c9bb;line-height:1.6}.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:18px 0}.pill{font-size:13px;background:#58314b;border-radius:30px;padding:7px 11px}#msg{font-weight:800;color:#ffe397;min-height:26px}a{color:#ffd18b}#invite{display:grid;gap:6px;margin-bottom:10px}#invite button{justify-self:start}button:disabled{opacity:.55}[hidden]{display:none!important}body{background:radial-gradient(ellipse at top,#522143,#180f24 68%)}button{font-size:14px;padding:10px 12px;touch-action:manipulation}button:disabled{opacity:.68}h1{color:#ffe8b3;letter-spacing:.04em}.hud{gap:4px;margin:6px 0}.hud span{font-size:14px;padding:7px 2px;white-space:nowrap}.mine{outline:2px solid #ffcb43}#rank{font-weight:bold;color:#ffda77}#guns{display:flex;gap:5px;margin:8px 0}#guns button{flex:1;background:#482d48;color:#fff0dc;padding:10px 0;border:1px solid #805576}#guns [aria-pressed=true]{background:#ffc854;color:#35142e}#goal{font-size:13px;color:#ffe6cf}#roomstatus{flex-basis:100%;font-size:13px}#invite{font-size:12px}#invite a{line-height:1.4}.bar{flex-wrap:wrap;gap:5px;margin-bottom:5px}#msg{font-size:14px}.frame{margin-top:8px}#modes{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#modes button{background:#503049;color:#ffeaba;border:1px solid #ad6272}#modes #host{background:#cf334b;color:white}p{font-size:14px}summary{color:#ffd38b;cursor:pointer}@media(max-width:450px){main{padding:8px}.hud span{font-size:12px}button{padding:9px 8px;font-size:13px}.frame{border-width:4px}#guns button{font-size:12px}}#timing{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #985263;background:#33192e;border-radius:14px;margin:8px 0}#clock{font-size:19px;font-weight:900;flex:1;font-variant-numeric:tabular-nums}#seconds{color:white;background:#54304c;border:1px solid #be826b;padding:8px;font-size:16px;border-radius:10px}#go{background:#ffce58}#invite[hidden]{display:none}#modes{margin:6px 0}</style></head><body><main><header><h1>🏮 お祭り射的</h1><button id="reset">もう一回！</button></header><div class="hud"><span>🎯 得点 <b id="score">0</b></span><span id="stock">🔫 残り <b id="ammo">12</b> 発</span><span>🎁 景品 <b id="won">0</b></span><span>👤 <b id="turn">1P</b></span></div><div class="hud" id="scoreboard"></div><div id="rank"></div><div id="guns"><button id="gun0"></button><button id="gun1"></button><button id="gun2"></button></div><div id="goal"></div><div id="modes"><button id="switch"></button><button id="host">部屋を作る</button><button id="join">招待URLで参加</button><button hidden id="leave">退出</button><span role="status" id="roomstatus">通信対戦は30秒・1分の撃ち放題！</span></div><div id="invite" style="overflow-wrap:anywhere"></div><div id="timing" hidden><b id="clock" role="timer"></b><select id="seconds" aria-label="対戦時間"><option value="30">30秒</option><option value="60">1分</option></select><button id="go">スタート</button></div><div class="frame"><canvas id="game" width="900" height="630" aria-label="お祭り射的ゲーム"></canvas></div><div class="bar"><span class="pill">下へ引いて離す！</span><span id="msg" aria-live="polite"></span></div>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201329"><title>お祭り射的</title><style>*{box-sizing:border-box}body{margin:0;background:#170e21;color:#fff4db;font-family:system-ui,-apple-system,sans-serif}main{max-width:950px;margin:auto;padding:12px}header{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:clamp(23px,5vw,36px);margin:8px 0}button{font:inherit;background:#f8b643;color:#381b22;border:0;border-radius:12px;padding:10px 16px;font-weight:800}button:active{transform:scale(.97)}.hud{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.hud span{background:#362038;border:1px solid #68445b;border-radius:12px;padding:9px 12px;flex:1;text-align:center;font-weight:750}.frame{border:7px solid #9b4932;border-radius:15px;box-shadow:0 12px 0 #4d2230,0 24px 40px #0008;overflow:hidden;background:#24192b}canvas{display:block;width:100%;height:auto;touch-action:none}p{color:#e2c9bb;line-height:1.6}.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:18px 0}.pill{font-size:13px;background:#58314b;border-radius:30px;padding:7px 11px}#msg{font-weight:800;color:#ffe397;min-height:26px}a{color:#ffd18b}#invite{display:grid;gap:6px;margin-bottom:10px}#invite button{justify-self:start}button:disabled{opacity:.55}[hidden]{display:none!important}body{background:radial-gradient(ellipse at top,#522143,#180f24 68%)}button{font-size:14px;padding:10px 12px;touch-action:manipulation}button:disabled{opacity:.68}h1{color:#ffe8b3;letter-spacing:.04em}.hud{gap:4px;margin:6px 0}.hud span{font-size:14px;padding:7px 2px;white-space:nowrap}.mine{outline:2px solid #ffcb43}#rank{font-weight:bold;color:#ffda77}#guns{display:flex;gap:5px;margin:8px 0}#guns button{flex:1;background:#482d48;color:#fff0dc;padding:10px 0;border:1px solid #805576}#guns [aria-pressed=true]{background:#ffc854;color:#35142e}#goal{font-size:13px;color:#ffe6cf}#roomstatus{flex-basis:100%;font-size:13px}#invite{font-size:12px}#invite a{line-height:1.4}.bar{flex-wrap:wrap;gap:5px;margin-bottom:5px}#msg{font-size:14px}.frame{margin-top:8px}#modes{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#modes button{background:#503049;color:#ffeaba;border:1px solid #ad6272}#modes #host{background:#cf334b;color:white}p{font-size:14px}summary{color:#ffd38b;cursor:pointer}@media(max-width:450px){main{padding:8px}.hud span{font-size:12px}button{padding:9px 8px;font-size:13px}.frame{border-width:4px}#guns button{font-size:12px}}#timing{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #985263;background:#33192e;border-radius:14px;margin:8px 0}#clock{font-size:19px;font-weight:900;flex:1;font-variant-numeric:tabular-nums}#seconds{color:white;background:#54304c;border:1px solid #be826b;padding:8px;font-size:16px;border-radius:10px}#go{background:#ffce58}#invite[hidden]{display:none}#modes{margin:6px 0}#entry{display:flex;gap:6px;margin-bottom:10px}#code{min-width:0;flex:1;border-radius:10px;border:2px solid #ffcb43;padding:8px;font-size:16px}#invite b{color:#ffdb75;font-size:15px;user-select:all}</style></head><body><main><header><h1>🏮 お祭り射的</h1><button id="reset">もう一回！</button></header><div class="hud"><span>🎯 得点 <b id="score">0</b></span><span id="stock">🔫 残り <b id="ammo">12</b> 発</span><span>🎁 景品 <b id="won">0</b></span><span>👤 <b id="turn">1P</b></span></div><div class="hud" id="scoreboard"></div><div id="rank"></div><div id="guns"><button id="gun0"></button><button id="gun1"></button><button id="gun2"></button></div><div id="goal"></div><div id="modes"><button id="switch"></button><button id="host">部屋を作る</button><button id="join">URL・コードで参加</button><button hidden id="leave">退出</button><span role="status" id="roomstatus">通信対戦は30秒・1分の撃ち放題！</span></div><form hidden id="entry"><input id="code" autocapitalize="none" spellcheck="false" autocomplete="off" aria-label="招待URLまたは部屋コード" placeholder="招待URLまたは部屋コード" required><button>参加</button></form><div id="invite" style="overflow-wrap:anywhere"></div><div id="timing" hidden><b id="clock" role="timer"></b><select id="seconds" aria-label="対戦時間"><option value="30">30秒</option><option value="60">1分</option></select><button id="go">スタート</button></div><div class="frame"><canvas id="game" width="900" height="630" aria-label="お祭り射的ゲーム"></canvas></div><div class="bar"><span class="pill">下へ引いて離す！</span><span id="msg" aria-live="polite"></span></div>
 <details open><summary>遊び方・景品のねらい方</summary>
 <p>画面の好きな場所から下に引き、左右に角度をつけて離そう。上から左・右・左に流れるよ。少し先を狙って強く引こう。特大は端が狙い目！手前のすき間から奥へ！</p>
 <p>手前 100点 ／ 中段 200点 ／ 奥 350点<br>★ 極小は＋300点、重い特大は＋400点。</p>
 <p>ひとりは10発。累計500点で3方向の拡散弾、1500点で狙った方向の景品を追う追尾弾。獲得した弾は何度でも使えます。</p>
-<p>通信対戦は最大4人。部屋を作って招待し、全員がそろったら30秒か1分を選んでスタート。時間内は何発でも撃てるよ。隣の台にも届くので、流れてくる景品を先に倒そう！ ひとりと通信対戦の自分の得点は、このブラウザに保存。1台で4人交代は各3発で累計対象外です。</p></details><p><a href="./index.html">← みんなの遊び場に戻る</a></p></main><script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script><script>
+<p>通信対戦は最大4人。部屋を作って招待し、全員がそろったら30秒か1分を選んでスタート。時間内は何発でも撃てるよ。自分の色の台から発射！ 空席があれば途中参加もできます。 ひとりと通信対戦の自分の得点は、このブラウザに保存。1台で4人交代は各3発で累計対象外です。</p></details><p><a href="./index.html">← みんなの遊び場に戻る</a></p></main><script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script><script>
 (()=>{const c=document.getElementById('game'),g=c.getContext('2d'),$=id=>document.getElementById(id),W=900,H=630;let score=0,ammo=12,won=0,player=0,shots=0,online=false,hostMode=false,peer=null,hostConn=null,connections=[],myPlayer=0,lastSync=0,playerScores=[0,0,0,0],playerWins=[0,0,0,0],drag=null,balls=[],particles=[],targets=[],last=performance.now(),shake=0,flash=0,shotId=0;
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let solo=true,finished=false,active=[0],gameId='',gun=0,pointerStart;
@@ -38,7 +38,9 @@ function settle(){
 const colors=['#ff7e8f','#60e5ff','#ffd34c','#8af69a'];
 const beltSpeed=[-1.36,1.04,-.76];
 let lap=840,duration=30,endAt=0,nextShot=[0,0,0,0];
-const camera=i=>online?360*Math.max(0,active.indexOf(i)):0;
+const station=i=>online?135+i*210:450;
+let aims=[null,null,null,null],lastAim=0,kicks=Array(4).fill(-1000),presentSeats=[0],pops=[];
+const connected=i=>hostMode?i===0||connections.some(x=>x.active&&x.player===i):presentSeats.includes(i);
 function running(){const ms=endAt-Date.now();return online&&ready&&!finished&&ms>0&&ms<=duration*1000}
 function clockUI(){
  if(!online)return;
@@ -50,7 +52,7 @@ function clockUI(){
 function matchUI(){
  $('timing').hidden=!online;
  $('stock').hidden=online;
- $('invite').hidden=online&&!!endAt&&!finished;
+ $('invite').hidden=online&&!!endAt&&active.filter(connected).length===4;
  $('seconds').hidden=$('go').hidden=!hostMode||!!endAt;
  $('seconds').value=duration;
  $('go').disabled=!ready;
@@ -65,22 +67,45 @@ $('go').onclick=()=>{
  if(!hostMode||!ready||endAt)return;
  session.absent.clear();round++;reset();
  endAt=Date.now()+3000+duration*1000;
- $('msg').textContent='時間内は何発でも！ 隣の景品も狙えるよ';
+ $('msg').textContent='全員で同じ景品を狙おう！ 先に倒した人が得点';
  update();broadcast()
 };
 function stations(){
  if(!online)return;
- for(const i of active){
-   const x=450+camera(i)-camera(myPlayer);
-   if(x<0||x>900)continue;
-   if(i!==myPlayer){
-     rect(x-26,553,12,65,6,colors[i],3);rect(x+14,553,12,65,6,colors[i],3);
-     rect(x-22,563,44,7,3,ink);
+ for(let i=0;i<4;i++){
+   const x=station(i),mine=i===myPlayer,present=connected(i),color=colors[i];
+   g.save();g.translate(x,0);
+   if(!present)g.globalAlpha=.42;
+   rect(-93,556,186,71,12,'#2a162b',3);
+   rect(-87,615,174,7,3,color);
+   rect(-69,500,138,40,16,mine?cream:color,3);
+   text((i+1)+'P'+(present?(mine?' 自分':''):active.includes(i)?' 離席':' 空席'),0,529,26,ink);
+   const aim=mine&&drag?[drag.x-450,drag.y-588]:aims[i];
+   const kick=Math.max(0,1-(performance.now()-kicks[i])/195);
+   g.translate(0,kick*9);
+   for(const side of [-1,1]){
+     rect(side*31-9,550,18,60,7,color,4);
+     circle(side*31,561,5,cream)
    }
-   if(!drag||i!==myPlayer){
-     rect(x-37,500,74,39,12,colors[i],3);text((i+1)+'P',x,529,27,ink)
+   const ax=aim?aim[0]*.27:0,ay=aim?570+aim[1]*.22:568;
+   g.beginPath();g.moveTo(-31,560);g.lineTo(ax,ay);g.lineTo(31,560);
+   g.strokeStyle=cream;g.lineWidth=5;g.stroke();
+   circle(ax,ay,10,color);
+   if(aim){
+     g.setLineDash([10,8]);g.strokeStyle=color;g.lineWidth=4;
+     g.beginPath();g.moveTo(0,570);g.lineTo(-aim[0]*.64,570-aim[1]*.64);g.stroke();
+     if(mine)text(Math.round(Math.hypot(...aim)/175*100)+'%',0,604,24,cream)
    }
+   if(kick>0){g.globalAlpha=kick;circle(0,554,23*kick,color);circle(0,554,13*kick,cream)}
+   g.restore()
  }
+}
+function aimSync(now){
+ if(!online||!ready||!running()||now-lastAim<55)return;
+ const a=drag?[Math.round(drag.x-450),Math.round(drag.y-588)]:null;
+ if(!a&&!aims[myPlayer])return;
+ lastAim=now;aims[myPlayer]=a;
+ if(!hostMode)send(hostConn,{type:'aim',a,round})
 }
 let phase=[0,0,0],prediction=0;
 function moveBelts(dt){
@@ -90,9 +115,9 @@ function moveBelts(dt){
    t.x=30+(t.x-30+beltSpeed[t.row]*dt+lap)%lap;
 }
 function drawPrizes(){
- g.save();g.beginPath();g.rect(30,0,840,495);g.clip();g.translate(-camera(myPlayer),0);
+ g.save();g.beginPath();g.rect(30,0,840,495);g.clip();
  for(const t of targets){
-   if(Math.abs(t.x-camera(myPlayer)-450)<480)drawTarget(t);
+   drawTarget(t);
    if(t.x<90||t.x>lap-30){
      g.save();g.translate(t.x<90?lap:-lap,0);drawTarget(t);g.restore()
    }
@@ -100,7 +125,7 @@ function drawPrizes(){
  g.restore()
 }
 function reset(){
- phase=[0,0,0];endAt=0;nextShot.fill(0);
+ phase=[0,0,0];endAt=0;nextShot.fill(0);aims.fill(null);pops=[];
  finished=false;paid=0;gameId=uid();drag=null;score=won=player=shots=shotId=0;
  ammo=solo?10:12;playerScores=[0,0,0,0];playerWins=[0,0,0,0];
  active=online?[0,...connections.filter(x=>x.active).map(x=>x.player)]:solo?[0]:[0,1,2,3];
@@ -109,7 +134,7 @@ function reset(){
  rewards();update();$('msg').textContent=online?'全員そろったらホストがスタート！':solo?'ひとり射的・10発勝負！':'4人交代・各3発'
 }
 function fillStage(){
- lap=online?840+360*(active.length-1):840;
+ lap=840;
  const columns=lap/120;
  phase=[0,0,0];balls=[];particles=[];targets=[];
  const types=['bottle','bear','robot','cat','duck','rocket'];
@@ -251,13 +276,20 @@ function stage(){
  for(let i=0;i<15;i++)box(i*60,560,56,70,'#b95336');
  if(!online){text('✦  大 当 た り  ✦',190,602,26,cream);text('✦  祭 り 射 的  ✦',710,602,26,cream)}
 }
-function draw(){g.clearRect(0,0,W,H);stage();g.save();g.translate(rand(-shake,shake),0);drawPrizes();g.restore();stations();g.save();g.translate(-camera(myPlayer),0);for(let p of particles){circle(p.x,p.y,p.r,p.color)}for(let b of balls){if(online){
- g.strokeStyle=colors[b.owner];g.lineWidth=6;g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x-1.8*b.vx,b.y-1.8*b.vy);g.stroke()
-}circle(b.x,b.y,9,online?colors[b.owner]:b.seek?aqua:b.spread?gold:'#e8d5aa');circle(b.x-2,b.y-2,2,'#fff6d6')}g.restore();const ox=450,oy=588;g.lineCap='round';g.strokeStyle='#6d3e26';g.lineWidth=19;g.beginPath();g.moveTo(ox-22,620);g.lineTo(ox-22,oy-32);g.moveTo(ox+22,620);g.lineTo(ox+22,oy-32);g.stroke();g.strokeStyle='#d3a35d';g.lineWidth=8;g.beginPath();g.moveTo(ox-22,oy-32);g.lineTo(ox+22,oy-32);g.stroke();if(drag){const dx=drag.x-ox,dy=drag.y-oy;g.strokeStyle='#f6d9a3';g.lineWidth=5;g.beginPath();g.moveTo(ox-22,oy-32);g.lineTo(drag.x,drag.y);g.lineTo(ox+22,oy-32);g.stroke();circle(drag.x,drag.y,10,'#e7c18b');const power=clamp(Math.hypot(dx,dy)/170,0,1);text('POWER '+Math.round(power*100)+'%',ox,530,24,'#ffec8d');g.strokeStyle='#fff6b2aa';g.setLineDash([8,8]);g.lineWidth=3;g.beginPath();g.moveTo(ox,oy);g.lineTo(ox-dx*.53,oy-dy*.53);g.stroke();
+function draw(){g.clearRect(0,0,W,H);stage();g.save();g.translate(rand(-shake,shake),0);drawPrizes();g.restore();stations();g.save();for(let p of particles){circle(p.x,p.y,p.r,p.color)}for(let b of balls){if(online){
+ g.strokeStyle=colors[b.owner];g.lineWidth=8;g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x-2.9*b.vx,b.y-2.9*b.vy);g.stroke();circle(b.x,b.y,14,ink)
+}circle(b.x,b.y,online?11:9,online?colors[b.owner]:b.seek?aqua:b.spread?gold:'#e8d5aa');circle(b.x-2,b.y-2,2,'#fff6d6')}g.restore();
+if(online){
+ for(const p of pops){
+   g.save();g.globalAlpha=Math.min(1,p.life/12);const y=p.y-(48-p.life)*1.25;
+   rect(p.x-69,y-29,138,39,12,ink);
+   text((p.owner+1)+'P +'+p.points,p.x,y,26,colors[p.owner]);g.restore()
+ }
+}else{const ox=450,oy=588;g.lineCap='round';g.strokeStyle='#6d3e26';g.lineWidth=19;g.beginPath();g.moveTo(ox-22,620);g.lineTo(ox-22,oy-32);g.moveTo(ox+22,620);g.lineTo(ox+22,oy-32);g.stroke();g.strokeStyle='#d3a35d';g.lineWidth=8;g.beginPath();g.moveTo(ox-22,oy-32);g.lineTo(ox+22,oy-32);g.stroke();if(drag){const dx=drag.x-ox,dy=drag.y-oy;g.strokeStyle='#f6d9a3';g.lineWidth=5;g.beginPath();g.moveTo(ox-22,oy-32);g.lineTo(drag.x,drag.y);g.lineTo(ox+22,oy-32);g.stroke();circle(drag.x,drag.y,10,'#e7c18b');const power=clamp(Math.hypot(dx,dy)/170,0,1);text('POWER '+Math.round(power*100)+'%',ox,530,24,'#ffec8d');g.strokeStyle='#fff6b2aa';g.setLineDash([8,8]);g.lineWidth=3;g.beginPath();g.moveTo(ox,oy);g.lineTo(ox-dx*.53,oy-dy*.53);g.stroke();
 if(solo&&!online&&gun===1)for(const a of [-.2,.2]){
  g.beginPath();g.moveTo(ox,oy);g.lineTo(ox-(dx*Math.cos(a)-dy*Math.sin(a))*.48,oy-(dy*Math.cos(a)+dx*Math.sin(a))*.48);g.stroke()
 }
-g.setLineDash([])}if(flash>0){box(0,0,W,H,'rgba(255,230,130,'+(flash*.1)+')')}if(finished)results();
+g.setLineDash([])}}if(flash>0){box(0,0,W,H,'rgba(255,230,130,'+(flash*.1)+')')}if(finished)results();
 else if(online&&endAt>Date.now()+duration*1000){
  circle(450,296,74,'#24122bee');text(String(Math.ceil((endAt-Date.now())/1000)-duration),450,326,88,gold)
 }}
@@ -265,10 +297,11 @@ function point(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*
 c.addEventListener('pointerdown',e=>{if(finished||drag||(online&&!ready))return;if(online?!running():ammo<=0)return;const p=point(e);pointerStart=p;drag={pointer:e.pointerId,x:450,y:588};c.setPointerCapture(e.pointerId)});
 c.addEventListener('pointermove',e=>{if(drag?.pointer!==e.pointerId)return;const p=point(e),dx=p.x-pointerStart.x,dy=p.y-pointerStart.y,len=Math.hypot(dx,dy),scale=Math.min(1,175/Math.max(1,len));drag={pointer:e.pointerId,x:450+dx*scale,y:588+dy*scale}});
 c.addEventListener('pointerup',e=>{if(drag?.pointer!==e.pointerId)return;const dx=450-drag.x,dy=588-drag.y,power=Math.hypot(dx,dy);drag=null;if(power<25)return;fire(dx,dy,online?myPlayer:player)});
-c.addEventListener('pointercancel',e=>{if(drag?.pointer===e.pointerId)drag=null});function fire(dx,dy,owner){let power=Math.hypot(dx,dy);if(finished||power<25||power>185||owner<0||owner>3)return;if(online&&!running())return;if(online&&!hostMode){if(ready)send(hostConn,{type:'fire',dx,dy,seq:++seq,round});return}if(online){if(Date.now()<nextShot[owner]||!active.includes(owner))return;nextShot[owner]=Date.now()+180}else{if(ammo<=0)return;ammo--;shots++}const mode=!online&&solo?gun:0;
+c.addEventListener('pointercancel',e=>{if(drag?.pointer===e.pointerId)drag=null});function fire(dx,dy,owner){let power=Math.hypot(dx,dy);if(finished||power<25||power>185||owner<0||owner>3)return;if(online&&!running())return;if(online&&!hostMode){if(ready)send(hostConn,{type:'fire',dx,dy,seq:++seq,round});return}if(online){if(Date.now()<nextShot[owner]||!active.includes(owner))return;nextShot[owner]=Date.now()+180}else{if(ammo<=0)return;ammo--;shots++}if(online){kicks[owner]=performance.now();aims[owner]=null}
+ const mode=!online&&solo?gun:0;
  const speed=clamp(power/10,3,19),angle=Math.atan2(dy,dx);
  for(const offset of mode===1?[-.20,0,.20]:[0]){
-  balls.push({x:450+camera(owner),y:575,vx:Math.cos(angle+offset)*speed,vy:Math.sin(angle+offset)*speed,age:0,hit:new Set(),id:++shotId,owner,spread:mode===1,seek:mode===2})
+  balls.push({x:station(owner),y:575,vx:Math.cos(angle+offset)*speed,vy:Math.sin(angle+offset)*speed,age:0,hit:new Set(),id:++shotId,owner,spread:mode===1,seek:mode===2})
  }
  update()
 }
@@ -284,8 +317,8 @@ function home(b,dt){
  }
  if(best!==null){const next=a+clamp(best,-.14*dt,.14*dt);b.vx=Math.cos(next)*speed;b.vy=Math.sin(next)*speed}
 }
-function impact(t,b,dx){if(navigator.vibrate)navigator.vibrate(55);const speed=Math.hypot(b.vx,b.vy),localX=dx/(t.w*.5),height=clamp((t.y-b.y)/t.h,0,1),leverage=.80+height*.72,offset=.48+Math.abs(localX)*.84,force=speed*leverage*offset/t.mass;const threshold=8.8;t.hit=1;shake=5;for(let i=0;i<12;i++)particles.push({x:b.x,y:b.y,vx:rand(-4,4),vy:rand(-5,2),life:rand(15,30),r:rand(2,5),color:i%2?'#ffda71':'#ffffff'});if(force>threshold){t.fall=1;t.angle=(localX>=0?1:-1)*.03;playerScores[b.owner]+=t.points;playerWins[b.owner]++;settle();$('msg').textContent='🎉 '+t.points+'点！ 景品ゲット！';flash=2}else{$('msg').textContent='惜しい！ 当たったけど倒れない！';t.angle=(localX>=0?1:-1)*.1}update()}
-function step(dt){moveBelts(dt);shake*=.8**dt;flash*=.85**dt;for(let t of targets){if(t.removed){
+function impact(t,b,dx){if(navigator.vibrate)navigator.vibrate(55);const speed=Math.hypot(b.vx,b.vy),localX=dx/(t.w*.5),height=clamp((t.y-b.y)/t.h,0,1),leverage=.80+height*.72,offset=.48+Math.abs(localX)*.84,force=speed*leverage*offset/t.mass;const threshold=8.8;t.hit=1;shake=5;for(let i=0;i<12;i++)particles.push({x:b.x,y:b.y,vx:rand(-4,4),vy:rand(-5,2),life:rand(15,30),r:rand(2,5),color:i%2?'#ffda71':'#ffffff'});if(force>threshold){t.fall=1;t.angle=(localX>=0?1:-1)*.03;playerScores[b.owner]+=t.points;playerWins[b.owner]++;if(online)pops.push({owner:b.owner,x:clamp(t.x,74,826),y:t.y-33,life:48,points:t.points});settle();$('msg').textContent='🎉 '+t.points+'点！ 景品ゲット！';flash=2}else{$('msg').textContent='惜しい！ 当たったけど倒れない！';t.angle=(localX>=0?1:-1)*.1}update()}
+function step(dt){moveBelts(dt);pops=pops.filter(p=>(p.life-=dt)>0);shake*=.8**dt;flash*=.85**dt;for(let t of targets){if(t.removed){
    if(online&&running()&&(t.wait-=dt)<=0){
      t.fall=t.hit=t.depth=t.angle=0;t.removed=false;
      t.type=['bottle','bear','robot','cat','duck','rocket'][Math.floor(rand(0,6))];
@@ -294,12 +327,20 @@ function step(dt){moveBelts(dt);shake*=.8**dt;flash*=.85**dt;for(let t of target
  }if(t.fall){t.angle+=Math.sign(t.angle)*dt*.07;t.depth+=dt*2.8;if(Math.abs(t.angle)>1.4||t.depth>95){t.removed=true;t.wait=130}}else t.angle*=.82**dt}for(let b of balls){if(b.seek&&!b.hit.size)home(b,dt);b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=.11*dt;for(let t of targets){if(t.removed||t.fall||b.hit.has(t.id))continue;if(b.x<30||b.x>lap+30)continue;
  const dx=b.x-t.x-lap*Math.round((b.x-t.x)/lap);
  if(Math.abs(dx)<t.w*.48&&b.y>t.y-t.h&&b.y<t.y){b.hit.add(t.id);impact(t,b,dx);b.vx*=.22;b.vy=-Math.abs(b.vy)*.25}}}balls=balls.filter(b=>b.age<160&&b.y<650&&b.x>-30&&b.x<lap+90);if(!online&&!solo&&shots>=3&&ammo>0&&balls.length===0){player=Math.min(3,player+1);shots=0;update();$('msg').textContent='次は '+(player+1)+'P の番！'}for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.16*dt;p.life-=dt}particles=particles.filter(p=>p.life>0)}
-let session=null,round=0,seq=0,ready=false;
+let loadId=0,session=null,round=0,seq=0,ready=false;
 const status=s=>$('roomstatus').textContent=s;
 const uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(36)).join('');
-const key='shooting6:'+location.pathname;
+const key='shooting7:'+location.pathname;
 function save(v){try{sessionStorage.setItem(key,JSON.stringify(v))}catch{}}
 function read(){try{return JSON.parse(sessionStorage.getItem(key))}catch{return null}}
+// Compact rows keep each real-time update within a small data-channel message.
+const fields=['id','row','size','type','x','y','h','w','mass','points','color','angle','fall','depth','removed'];
+function pack(){
+ const d=state();
+ d.targets=targets.map(t=>fields.map(k=>typeof t[k]==='number'?Math.round(t[k]*1000)/1000:t[k]));
+ d.present=active.filter(connected);d.aims=aims;d.pops=pops;
+ return d
+}
 function state(){
   return {type:'state',remaining:endAt?Math.max(0,endAt-Date.now()):null,duration,lap,round,gameId,phase,active,finished,targets,balls:balls.map(({hit,...b})=>b),playerScores,playerWins};
 }
@@ -308,18 +349,19 @@ function send(conn,data){
   try{conn.send(data);return true}catch{return false}
 }
 function broadcast(){
-  const data=state();
-  for(const x of connections)if(x.active)send(x.conn,data);
+  const data=pack();
+  for(const x of connections)if(x.active&&(x.conn.dataChannel?.bufferedAmount||0)<64000)send(x.conn,data);
 }
 function loop(now){
-  clockUI();
+  clockUI();aimSync(now);
   const dt=Math.min(2.5,(now-last)/16.67);last=now;
   if(!online||hostMode){const n=Math.ceil(dt*2);for(let j=0;j<n;j++)step(dt/n);finishCheck()}
   else if(ready&&prediction<5){
     const advance=Math.min(5-prediction,Math.max(0,dt));
     moveBelts(advance);prediction+=advance;
+    for(const b of balls){b.x+=advance*b.vx;b.y+=advance*b.vy;b.vy+=.11*advance}
   }
-  if(hostMode&&now-lastSync>80){lastSync=now;broadcast()}
+  if(hostMode&&now-lastSync>(endAt&&!finished?50:120)){lastSync=now;broadcast()}
   draw();requestAnimationFrame(loop);
 }
 function dispose(){
@@ -341,12 +383,13 @@ function leave(reason='退出しました・1台で遊べます'){
 function invite(s){
   const url=new URL(location.href);url.searchParams.set('room',s.id);url.hash='';
   const a=document.createElement('a'),btn=document.createElement('button');
-  a.href=url.href;a.textContent=url.href;btn.textContent='招待URLをコピー';
+  a.href=url.href;a.textContent=endAt?'招待リンク':url.href;btn.textContent='招待URLをコピー';
   btn.onclick=async()=>{
     try{await navigator.clipboard.writeText(url.href);btn.textContent='コピーしました'}
     catch{prompt('招待URLをコピー',url.href)}
   };
-  $('invite').replaceChildren(btn,a);
+  const code=document.createElement('b');code.textContent='部屋コード　'+s.id.slice(8);
+  $('invite').replaceChildren(btn,code,a);
 }
 function count(){
   if(!ready)return;
@@ -360,45 +403,52 @@ function accept(s,conn){
   function remove(){
     if(!live())return;
     connections=connections.filter(y=>y!==x);
-    if(x.active&&!endAt){
-      if(x.left)active=active.filter(i=>i!==x.player);
+    if(x.active)aims[x.player]=null;
+    if(x.active&&!finished){
+      if(x.left){active=active.filter(i=>i!==x.player);s.seats[x.player]=null}
       else s.absent.set(x.player,Date.now()+15000);
     }
-    if(x.active&&!endAt&&x.left)fillStage();conn.close();count();update();
+    conn.close();count();update();
   }
   x.remove=remove;
   conn.on('close',remove);conn.on('error',remove);
   conn.on('open',()=>{
     if(!live())return;
+    if(conn.metadata?.version!==7){send(conn,{type:'version'});return}
     if(typeof token!=='string'||!token||token.length>100)return remove();
     connections.find(y=>y.active&&y.token===token)?.remove();
     const free=i=>!connections.some(y=>y.player===i);
     const prev=s.seats.indexOf(token);
     const seat=prev>0&&free(prev)?prev:[1,2,3].find(i=>free(i)&&!s.absent.has(i))??[1,2,3].find(free);
-    if(endAt&&seat&&prev!==seat){send(conn,{type:'busy'});return}
-    if(!seat||(endAt&&(!active.includes(seat)||prev!==seat))){send(conn,{type:finished?'over':'full'});return}
+    if(!seat||(finished&&(!active.includes(seat)||prev!==seat))){send(conn,{type:finished?'over':'full'});return}
     s.absent.delete(seat);
     if(s.seats[seat]!==token){
       if(finished)return;
       playerScores[seat]=playerWins[seat]=0;
       balls=balls.filter(b=>b.owner!==seat);
     }
-    if(!active.includes(seat)){active.push(seat);if(!endAt)fillStage()}
+    if(!active.includes(seat))active.push(seat);
     active.sort((a,b)=>a-b);update();
     s.seats[seat]=token;x.player=seat;x.active=true;x.time=Date.now();
-    send(conn,{type:'welcome',player:seat});send(conn,state());count();
+    send(conn,{type:'welcome',player:seat});send(conn,pack());count();update();
   });
   conn.on('data',d=>{
     if(!live()||!x.active)return;
     x.time=Date.now();
     if(d?.type==='leave'){x.left=true;return remove()}
+    if(d?.type==='aim'&&d.round===round&&running()){
+      if(d.a===null||(Array.isArray(d.a)&&d.a.length===2&&d.a.every(v=>Number.isFinite(v)&&Math.abs(v)<=176)))aims[x.player]=d.a;
+      return
+    }
     if(d?.type!=='fire'||d.round!==round||!Number.isSafeInteger(d.seq)||d.seq<=x.last||
        !Number.isFinite(d.dx)||!Number.isFinite(d.dy))return;
     x.last=d.seq;fire(d.dx,d.dy,x.player);
   });
 }
 function connect(s,p){
-  const conn=hostConn=p.connect(s.id,{reliable:true,metadata:{token:s.token}});
+  status('部屋に接続中…');
+  let conn;
+  try{conn=hostConn=p.connect(s.id,{reliable:true,metadata:{token:s.token,version:7}})}catch{return retry(s,"部屋に接続できません")}
   if(!conn)return retry(s,'接続失敗');
   const live=()=>session===s&&peer===p&&hostConn===conn;
   let seat;
@@ -407,19 +457,24 @@ function connect(s,p){
   conn.on('data',d=>{
     if(!live())return;
     s.time=Date.now();
-    if(d?.type==='busy')return leave('対戦中です。待機室に戻ったら参加してください');
+    if(d?.type==='version')return leave('版が違います。最新の招待URLを開いてください');
     if(d?.type==='over')return leave('この対戦は終了しました');
     if(d?.type==='full')return leave('満員です（最大4台）');
     if(d?.type==='ended')return leave('ホストが退出しました');
     if(d?.type==='welcome'){seat=d.player;return}
     if(d?.type!=='state'||![1,2,3].includes(seat))return;
     if(round!==d.round||!ready){
-      drag=null;$('msg').textContent=d.remaining===null?'ホストのスタートを待とう':'時間内は何発でも！ 隣の景品も狙えるよ'
+      drag=null;$('msg').textContent=d.remaining===null?'ホストのスタートを待とう':'全員で同じ景品を狙おう！ 先に倒した人が得点'
     }
     endAt=d.remaining===null?0:Date.now()+d.remaining;duration=d.duration;lap=d.lap;
     myPlayer=seat;
     prediction=0;
     if(gameId!==d.gameId){paid=0;drag=null}
+    if(!Array.isArray(d.targets?.[0])||!d.present)return leave('部屋の版が異なります。全員で最新版を開いてください');
+    d.targets=d.targets.map(row=>Object.fromEntries(fields.map((k,i)=>[k,row[i]])));
+    presentSeats=d.present;pops=d.pops;
+    for(const i of active)if(i!==seat)aims[i]=d.aims[i];
+    for(const b of d.balls)if(!balls.some(old=>old.id===b.id))kicks[b.owner]=performance.now();
     ({targets,balls,playerScores,playerWins,round,gameId,phase,finished,active}=d);
     settle();
     if(!ready){
@@ -442,7 +497,7 @@ function retry(s,reason){
 function openPeer(s){
   s.time=Date.now();s.offline=0;
   let p;
-  try{p=peer=hostMode?new Peer(s.id):new Peer()}catch{return retry(s,'通信の初期化に失敗')}
+  try{p=peer=new Peer(hostMode?s.id:'guest-'+uid())}catch{return retry(s,'通信の初期化に失敗')}
   const live=()=>session===s&&peer===p;
   p.on('open',()=>{
     if(!live())return;
@@ -465,19 +520,28 @@ function openPeer(s){
       status('参加端末の接続エラー・再参加してください');return;
     }
     if(p.disconnected&&!p.destroyed&&e.type==='network')return;
-    retry(s,'接続エラー '+e.type);
+    retry(s,e.type==='peer-unavailable'?'部屋が見つかりません。最新の招待URLを確認してください':'接続エラー '+e.type);
   });
 }
 function start(id,host,token=uid(),snapshot){
-  if(!window.Peer)return status('通信ライブラリを読み込めません。再読み込みしてください');
+  if(!window.Peer){
+    status('通信ライブラリを別の配信元から読み込み中…');
+    const script=document.createElement('script');
+    script.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+    const n=++loadId;
+    script.onload=()=>{if(loadId===n&&window.Peer)start(id,host,token,snapshot)};
+    script.onerror=()=>{if(loadId===n)status('通信ライブラリを取得できません。SafariかChromeで開いてください')};
+    document.head.append(script);return
+  }
+  loadId++;
   if(!/^matsuri-[a-z0-9]{1,64}$/.test(id))return status('招待URLまたはルームIDを確認してください');
   if(hostMode)for(const x of connections)send(x.conn,{type:'ended'});
-  leave();online=true;hostMode=host;reset();round++;seq=0;
+  $('entry').hidden=true;leave();online=true;hostMode=host;reset();round++;seq=0;
   const s=session={id,token,seats:[null],absent:new Map(),attempt:0};
   if(host&&snapshot){
     ({endAt,duration,lap}=snapshot);
     ({targets,playerScores,playerWins,round,gameId,phase,finished,active}=snapshot);
-    if(!endAt)for(const i of active)if(i)s.absent.set(i,Date.now()+15000);
+    if(!finished)for(const i of active)if(i)s.absent.set(i,Date.now()+15000);
     balls=snapshot.balls.map(b=>({...b,hit:new Set(b.hit)}));s.seats=snapshot.seats;update();
   }
   save({id,host,token});
@@ -498,24 +562,30 @@ function start(id,host,token=uid(),snapshot){
     }
     if(host){
       for(const [i,end] of s.absent)if(now>end){
-        s.absent.delete(i);active=active.filter(k=>k!==i);fillStage();update()
+        s.absent.delete(i);if(!endAt)active=active.filter(k=>k!==i);update()
       }
-      for(const x of connections)if(now-x.time>12000)x.remove();
+      for(const x of connections)if(now-x.time>22000)x.remove();
     }else send(hostConn,{type:'ping'});
-    if((!host||!ready)&&now-s.time>10000)retry(s,'応答なし');
+    if((!host||!ready)&&now-s.time>18000)retry(s,host?'サーバー応答なし':hostConn?.open?'ホスト応答なし':'通信経路を確立できません。別の回線もお試しください');
   },1500);
   openPeer(s);
 }
-$('host').onclick=()=>start('matsuri-'+uid(),true);
+$('host').onclick=()=>start('matsuri-'+uid().slice(0,12),true);
 $('leave').onclick=()=>{
   if(hostMode)for(const x of connections)send(x.conn,{type:'ended'});
   else send(hostConn,{type:'leave'});
   leave();
 };
 $('join').onclick=()=>{
-  let id=prompt('招待URLまたはルームID',new URL(location.href).searchParams.get('room')||'')?.trim();
+  $('entry').hidden=!$('entry').hidden;
+  if(!$('entry').hidden)$('code').focus()
+};
+$('entry').onsubmit=e=>{
+  e.preventDefault();
+  let id=$('code').value.trim().replace(/^部屋コード\s*/,'');
   if(!id)return;
-  if(id.includes('room='))try{id=new URL(id,location.href).searchParams.get('room')}catch{return status('招待URLを確認してください')}
+  if(id.includes('room='))try{id=new URL(id,location.href).searchParams.get('room')||''}catch{return status('招待URLを確認してください')}
+  if(/^[a-z0-9]{12}$/i.test(id))id='matsuri-'+id.toLowerCase();
   start(id,false);
 };
 $('reset').onclick=()=>{
