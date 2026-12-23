@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201329"><title>お祭り射的</title><style>*{box-sizing:border-box}body{margin:0;background:#170e21;color:#fff4db;font-family:system-ui,-apple-system,sans-serif}main{max-width:950px;margin:auto;padding:12px}header{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:clamp(23px,5vw,36px);margin:8px 0}button{font:inherit;background:#f8b643;color:#381b22;border:0;border-radius:12px;padding:10px 16px;font-weight:800}button:active{transform:scale(.97)}.hud{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.hud span{background:#362038;border:1px solid #68445b;border-radius:12px;padding:9px 12px;flex:1;text-align:center;font-weight:750}.frame{border:7px solid #9b4932;border-radius:15px;box-shadow:0 12px 0 #4d2230,0 24px 40px #0008;overflow:hidden;background:#24192b}canvas{display:block;width:100%;height:auto;touch-action:none}p{color:#e2c9bb;line-height:1.6}.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:18px 0}.pill{font-size:13px;background:#58314b;border-radius:30px;padding:7px 11px}#msg{font-weight:800;color:#ffe397;min-height:26px}a{color:#ffd18b}#invite{display:grid;gap:6px;margin-bottom:10px}#invite button{justify-self:start}button:disabled{opacity:.55}[hidden]{display:none!important}body{background:radial-gradient(ellipse at top,#522143,#180f24 68%)}button{font-size:14px;padding:10px 12px;touch-action:manipulation}button:disabled{opacity:.68}h1{color:#ffe8b3;letter-spacing:.04em}.hud{gap:4px;margin:6px 0}.hud span{font-size:14px;padding:7px 2px;white-space:nowrap}.mine{outline:2px solid #ffcb43}#rank{font-weight:bold;color:#ffda77}#guns{display:flex;gap:5px;margin:8px 0}#guns button{flex:1;background:#482d48;color:#fff0dc;padding:10px 0;border:1px solid #805576}#guns [aria-pressed=true]{background:#ffc854;color:#35142e}#goal{font-size:13px;color:#ffe6cf}#roomstatus{flex-basis:100%;font-size:13px}#invite{font-size:12px}#invite a{line-height:1.4}.bar{flex-wrap:wrap;gap:5px;margin-bottom:5px}#msg{font-size:14px}.frame{margin-top:8px}#modes{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#modes button{background:#503049;color:#ffeaba;border:1px solid #ad6272}#modes #host{background:#cf334b;color:white}p{font-size:14px}summary{color:#ffd38b;cursor:pointer}@media(max-width:450px){main{padding:8px}.hud span{font-size:12px}button{padding:9px 8px;font-size:13px}.frame{border-width:4px}#guns button{font-size:12px}}#timing{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #985263;background:#33192e;border-radius:14px;margin:8px 0}#clock{font-size:19px;font-weight:900;flex:1;font-variant-numeric:tabular-nums}#seconds{color:white;background:#54304c;border:1px solid #be826b;padding:8px;font-size:16px;border-radius:10px}#go{background:#ffce58}#invite[hidden]{display:none}#modes{margin:6px 0}#entry{display:flex;gap:6px;margin-bottom:10px}#code{min-width:0;flex:1;border-radius:10px;border:2px solid #ffcb43;padding:8px;font-size:16px}#invite b{color:#ffdb75;font-size:15px;user-select:all}</style></head><body><main><header><h1>🏮 お祭り射的</h1><button id="reset">もう一回！</button></header><div class="hud"><span>🎯 得点 <b id="score">0</b></span><span id="stock">🔫 残り <b id="ammo">12</b> 発</span><span>🎁 景品 <b id="won">0</b></span><span>👤 <b id="turn">1P</b></span></div><div class="hud" id="scoreboard"></div><div id="rank"></div><div id="guns"><button id="gun0"></button><button id="gun1"></button><button id="gun2"></button></div><div id="goal"></div><div id="modes"><button id="switch"></button><button id="host">部屋を作る</button><button id="join">URL・コードで参加</button><button hidden id="leave">退出</button><span role="status" id="roomstatus">通信対戦は30秒・1分の撃ち放題！</span></div><form hidden id="entry"><input id="code" autocapitalize="none" spellcheck="false" autocomplete="off" aria-label="招待URLまたは部屋コード" placeholder="招待URLまたは部屋コード" required><button>参加</button></form><div id="invite" style="overflow-wrap:anywhere"></div><div id="timing" hidden><b id="clock" role="timer"></b><select id="seconds" aria-label="対戦時間"><option value="30">30秒</option><option value="60">1分</option></select><button id="go">スタート</button></div><div class="frame"><canvas id="game" width="900" height="630" aria-label="お祭り射的ゲーム"></canvas></div><div class="bar"><span class="pill">下へ引いて離す！</span><span id="msg" aria-live="polite"></span></div>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#201329"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="app.webmanifest"><title>お祭り射的</title><style>*{box-sizing:border-box}body{margin:0;background:#170e21;color:#fff4db;font-family:system-ui,-apple-system,sans-serif}main{max-width:950px;margin:auto;padding:12px}header{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:clamp(23px,5vw,36px);margin:8px 0}button{font:inherit;background:#f8b643;color:#381b22;border:0;border-radius:12px;padding:10px 16px;font-weight:800}button:active{transform:scale(.97)}.hud{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.hud span{background:#362038;border:1px solid #68445b;border-radius:12px;padding:9px 12px;flex:1;text-align:center;font-weight:750}.frame{border:7px solid #9b4932;border-radius:15px;box-shadow:0 12px 0 #4d2230,0 24px 40px #0008;overflow:hidden;background:#24192b}canvas{display:block;width:100%;height:auto;touch-action:none}p{color:#e2c9bb;line-height:1.6}.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:18px 0}.pill{font-size:13px;background:#58314b;border-radius:30px;padding:7px 11px}#msg{font-weight:800;color:#ffe397;min-height:26px}a{color:#ffd18b}#invite{display:grid;gap:6px;margin-bottom:10px}#invite button{justify-self:start}button:disabled{opacity:.55}[hidden]{display:none!important}body{background:radial-gradient(ellipse at top,#522143,#180f24 68%)}button{font-size:14px;padding:10px 12px;touch-action:manipulation}button:disabled{opacity:.68}h1{color:#ffe8b3;letter-spacing:.04em}.hud{gap:4px;margin:6px 0}.hud span{font-size:14px;padding:7px 2px;white-space:nowrap}.mine{outline:2px solid #ffcb43}#rank{font-weight:bold;color:#ffda77}#guns{display:flex;gap:5px;margin:8px 0}#guns button{flex:1;background:#482d48;color:#fff0dc;padding:10px 0;border:1px solid #805576}#guns [aria-pressed=true]{background:#ffc854;color:#35142e}#goal{font-size:13px;color:#ffe6cf}#roomstatus{flex-basis:100%;font-size:13px}#invite{font-size:12px}#invite a{line-height:1.4}.bar{flex-wrap:wrap;gap:5px;margin-bottom:5px}#msg{font-size:14px}.frame{margin-top:8px}#modes{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#modes button{background:#503049;color:#ffeaba;border:1px solid #ad6272}#modes #host{background:#cf334b;color:white}p{font-size:14px}summary{color:#ffd38b;cursor:pointer}@media(max-width:450px){main{padding:8px}.hud span{font-size:12px}button{padding:9px 8px;font-size:13px}.frame{border-width:4px}#guns button{font-size:12px}}#timing{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #985263;background:#33192e;border-radius:14px;margin:8px 0}#clock{font-size:19px;font-weight:900;flex:1;font-variant-numeric:tabular-nums}#seconds{color:white;background:#54304c;border:1px solid #be826b;padding:8px;font-size:16px;border-radius:10px}#go{background:#ffce58}#invite[hidden]{display:none}#modes{margin:6px 0}#entry{display:flex;gap:6px;margin-bottom:10px}#code{min-width:0;flex:1;border-radius:10px;border:2px solid #ffcb43;padding:8px;font-size:16px}#invite b{color:#ffdb75;font-size:15px;user-select:all}#scoreboard span{overflow:hidden;min-width:0;text-overflow:ellipsis}.nickname{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#alias{font-size:16px;max-width:11em;border:1px solid #ad6272;color:#fff0dc;background:#321a35;padding:6px;border-radius:10px}</style></head><body><main><header><h1>🏮 お祭り射的</h1><button id="reset">もう一回！</button></header><div class="hud"><span>🎯 得点 <b id="score">0</b></span><span id="stock">🔫 残り <b id="ammo">12</b> 発</span><span>🎁 景品 <b id="won">0</b></span><span>👤 <b id="turn">1P</b></span></div><div class="hud" id="scoreboard"></div><div id="rank"></div><div id="guns"><button id="gun0"></button><button id="gun1"></button><button id="gun2"></button></div><div id="goal"></div><label id="identity">名前 <input id="alias" maxlength="12" placeholder="プレイヤーネーム"></label><div id="modes"><button id="switch"></button><button id="host">部屋を作る</button><button id="join">URL・コードで参加</button><button hidden id="leave">退出</button><span role="status" id="roomstatus">通信対戦は30秒・1分の撃ち放題！</span></div><form hidden id="entry"><input id="code" autocapitalize="none" spellcheck="false" autocomplete="off" aria-label="招待URLまたは部屋コード" placeholder="招待URLまたは部屋コード" required><button>参加</button></form><div id="invite" style="overflow-wrap:anywhere"></div><div id="timing" hidden><b id="clock" role="timer"></b><select id="seconds" aria-label="対戦時間"><option value="30">30秒</option><option value="60">1分</option></select><button id="go">スタート</button></div><div class="frame"><canvas id="game" width="900" height="630" aria-label="お祭り射的ゲーム"></canvas></div><div class="bar"><span class="pill">下へ引いて離す！</span><span id="msg" aria-live="polite"></span></div>
 <details open><summary>遊び方・景品のねらい方</summary>
 <p>画面の好きな場所から下に引き、左右に角度をつけて離そう。上から左・右・左に流れるよ。少し先を狙って強く引こう。特大は端が狙い目！手前のすき間から奥へ！</p>
 <p>手前 100点 ／ 中段 200点 ／ 奥 350点<br>★ 極小は＋300点、重い特大は＋400点。</p>
@@ -7,6 +7,16 @@
 (()=>{const c=document.getElementById('game'),g=c.getContext('2d'),$=id=>document.getElementById(id),W=900,H=630;let score=0,ammo=12,won=0,player=0,shots=0,online=false,hostMode=false,peer=null,hostConn=null,connections=[],myPlayer=0,lastSync=0,playerScores=[0,0,0,0],playerWins=[0,0,0,0],drag=null,balls=[],particles=[],targets=[],last=performance.now(),shake=0,flash=0,shotId=0;
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let solo=true,finished=false,active=[0],gameId='',gun=0,pointerStart;
+const trimName=n=>typeof n==='string'?Array.from(n.trim()).slice(0,12).join(''):'';
+let aliases=['','','',''];
+try{$('alias').value=trimName(localStorage.getItem('playground-name'))}catch{}
+function nickname(){return trimName($('alias').value)}
+$('alias').onchange=()=>{
+ try{localStorage.setItem('playground-name',nickname())}catch{}
+ if(hostMode){aliases[0]=nickname();update();broadcast()}
+ else if(hostConn)send(hostConn,{type:'name',name:nickname()})
+};
+const escaped=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const storage='matsuri-stars-v1';
 let total=0,paid=0;
 try{total=Number(localStorage.getItem(storage))||0}catch{}
@@ -50,6 +60,7 @@ function clockUI(){
  $('clock').style.color=left<=5?'#ff8796':'#ffdc73';
 }
 function matchUI(){
+ $('identity').hidden=online&&!!endAt;
  $('timing').hidden=!online;
  $('stock').hidden=online;
  $('invite').hidden=online&&!!endAt&&active.filter(connected).length===4;
@@ -158,7 +169,7 @@ function update(){
  $('score').textContent=score;$('ammo').textContent=ammo;$('won').textContent=won;
  $('turn').textContent=online||!solo?(me+1)+'P':'ひとり';
  const board=$('scoreboard');board.hidden=!online&&solo;
- const html=playerScores.map((n,i)=>'<span class="'+(i===me?'mine':'')+'">'+(i+1)+'P '+(active.includes(i)?n+'点'+(online?'<br><b style="color:'+colors[i]+'">'+playerWins[i]+'個</b>':''):'空席')+'</span>').join('');
+ const html=playerScores.map((n,i)=>'<span class="'+(i===me?'mine':'')+'">'+(online&&active.includes(i)&&aliases[i]?'<small class="nickname">'+escaped(aliases[i])+'</small>':'')+(i+1)+'P '+(active.includes(i)?n+'点'+(online?'<br><b style="color:'+colors[i]+'">'+playerWins[i]+'個</b>':''):'空席')+'</span>').join('');
  if(board.dataset.last!==html){board.innerHTML=html;board.dataset.last=html}
  if(finished){settle();$('msg').textContent=online?'終了！ 待機室に戻って再戦しよう':'終了！ もう一回で新しい配置に'}
 }
@@ -175,7 +186,8 @@ function results(){
    text(score+' 点',450,300,73,cream);text('景品 '+won+' 個　／　累計 '+total+' 点',450,370,31,gold)
  }else order.forEach((i,j)=>{
    const rank=order.findIndex(k=>playerScores[k]===playerScores[i])+1;
-   text(rank+'位　 '+(i+1)+'P　　 '+playerScores[i]+' 点',450,251+51*j,35,rank===1?gold:cream)
+   const title=online&&aliases[i]?Array.from(aliases[i]).slice(0,6).join(''):(i+1)+'P';
+   text(rank+'位　 '+title+'　 '+playerScores[i]+' 点',450,251+51*j,31,rank===1?gold:cream)
  });
  text(online?(hostMode?'待機室から再戦しよう':'ホストの再戦を待とう'):'「もう一回！」で再挑戦',450,466,26,cream)
 }
@@ -343,7 +355,7 @@ function pack(full){
  else delete d.targets;
  d.motion=targets.map(t=>[Math.round(t.x*10),kinds.indexOf(t.type),t.removed?2:t.fall,Math.round(t.angle*100),Math.round(t.depth)]);
  d.balls=balls.map(b=>[b.id,b.owner,Math.round(b.x),Math.round(b.y),Math.round(b.vx*100),Math.round(b.vy*100)]);
- d.present=active.filter(connected);d.aims=aims;d.pops=pops;
+ d.aliases=aliases;d.present=active.filter(connected);d.aims=aims;d.pops=pops;
  return d
 }
 function state(){
@@ -449,7 +461,7 @@ function accept(s,conn){
     }
     if(!active.includes(seat))active.push(seat);
     active.sort((a,b)=>a-b);update();
-    s.seats[seat]=token;x.player=seat;x.active=true;x.time=Date.now();
+    aliases[seat]=trimName(conn.metadata?.name);s.seats[seat]=token;x.player=seat;x.active=true;x.time=Date.now();
     send(conn,{type:'welcome',version:8,player:seat});broadcast();count();update();
   });
   conn.on('data',d=>{
@@ -462,6 +474,7 @@ function accept(s,conn){
     if(d?.type==='sync'){x.game=null;broadcast();return}
     if(d?.type==='ping'){send(conn,{type:'pong'});return}
     if(d?.type==='leave'){x.left=true;return remove()}
+    if(d?.type==='name'&&!endAt){aliases[x.player]=trimName(d.name);update();return}
     if(d?.type==='aim'&&d.round===round&&running()){
       if(d.a===null||(Array.isArray(d.a)&&d.a.length===2&&d.a.every(v=>Number.isFinite(v)&&Math.abs(v)<=176)))aims[x.player]=d.a;
       return
@@ -474,7 +487,7 @@ function accept(s,conn){
 function connect(s,p){
   status('部屋に接続中…');
   let conn;
-  try{conn=hostConn=p.connect(s.id,{reliable:true,metadata:{token:s.token,version:8}})}catch{return retry(s,"部屋に接続できません")}
+  try{conn=hostConn=p.connect(s.id,{reliable:true,metadata:{token:s.token,version:8,name:nickname()}})}catch{return retry(s,"部屋に接続できません")}
   if(!conn)return retry(s,'接続失敗');
   const live=()=>session===s&&peer===p&&hostConn===conn;
   let seat;
@@ -511,7 +524,7 @@ function connect(s,p){
     });
     d.balls=d.balls.map(([id,owner,x,y,vx,vy])=>({id,owner,x,y,vx:vx/100,vy:vy/100}));
     if(d.frame%2===0||!ready)send(conn,{type:'ack',frame:d.frame});
-    presentSeats=d.present;pops=d.pops;
+    if(d.aliases)aliases=d.aliases.map(trimName);presentSeats=d.present;pops=d.pops;
     for(const i of active)if(i!==seat)aims[i]=d.aims[i];
     for(const b of d.balls)if(!balls.some(old=>old.id===b.id))kicks[b.owner]=performance.now();
     ({targets,balls,playerScores,playerWins,round,gameId,phase,finished,active}=d);
@@ -580,10 +593,10 @@ function start(id,host,token=uid(),snapshot){
   loadId++;
   if(!/^matsuri-[a-z0-9]{1,64}$/.test(id))return status('招待URLまたはルームIDを確認してください');
   if(hostMode)for(const x of connections)send(x.conn,{type:'ended'});
-  $('entry').hidden=true;leave();online=true;hostMode=host;reset();round++;seq=0;
+  $('entry').hidden=true;leave();aliases=[nickname(),'','',''];online=true;hostMode=host;reset();round++;seq=0;
   const s=session={id,token,seats:[null],absent:new Map(),attempt:0};
   if(host&&snapshot){
-    ({endAt,duration,lap}=snapshot);
+    ({endAt,duration,lap}=snapshot);if(snapshot.aliases)aliases=snapshot.aliases;
     ({targets,playerScores,playerWins,round,gameId,phase,finished,active}=snapshot);
     if(!finished)for(const i of active)if(i)s.absent.set(i,Date.now()+45000);
     balls=snapshot.balls.map(b=>({...b,hit:new Set(b.hit)}));s.seats=snapshot.seats;update();
@@ -663,7 +676,7 @@ function boot(){
 }
 addEventListener('pagehide',()=>{
   if(hostMode)save({id:session.id,host:true,token:session.token,snapshot:{
-    ...state(),endAt,seats:session.seats,balls:balls.map(b=>({...b,hit:[...b.hit]}))
+    ...state(),aliases,endAt,seats:session.seats,balls:balls.map(b=>({...b,hit:[...b.hit]}))
   }});
   dispose();
 });
