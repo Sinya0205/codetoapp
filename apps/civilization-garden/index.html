@@ -1206,8 +1206,12 @@
           if (k === "station") line(x - 12, y - 3, x + 12, y + 3, "#c8e7df", 3);
         }
         function draw() {
-          let w = innerWidth,
-            h = innerHeight;
+          // Reset the complete canvas state before every frame; camera transforms
+          // must never leak into the next clear/background pass.
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = canvas.width / dpr;
+          const h = canvas.height / dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, w, h);
           let sky = ctx.createRadialGradient(
             w * 0.5,
@@ -1758,9 +1762,16 @@
           ctx.restore();
         }
         function resize() {
-          let d = Math.min(devicePixelRatio || 1, 2);
-          canvas.width = Math.round(innerWidth * d);
-          canvas.height = Math.round(innerHeight * d);
+          const d = Math.min(window.devicePixelRatio || 1, 2);
+          const rect = canvas.getBoundingClientRect();
+          const width = Math.max(1, Math.round(rect.width * d));
+          const height = Math.max(1, Math.round(rect.height * d));
+          // Avoid reallocating the backing buffer during mobile viewport changes
+          // unless the physical pixel size has actually changed.
+          if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+          }
           ctx.setTransform(d, 0, 0, d, 0, 0);
         }
         let selected = null,
@@ -1776,18 +1787,32 @@
             Math.hypot(start[0] - e.clientX, start[1] - e.clientY) > 7
           )
             return;
-          let u = (e.clientX - innerWidth / 2 - offsetX) / zoom / 30,
-            v = ((e.clientY - innerHeight / 2 - offsetY) / zoom + 341) / 15;
+          const rect = canvas.getBoundingClientRect();
+          let u = (e.clientX - rect.left - rect.width / 2 - offsetX) / zoom / 30,
+            v = ((e.clientY - rect.top - rect.height / 2 - offsetY) / zoom + 341) / 15;
           let x = Math.round(v + u),
             y = Math.round(v - u);
           selected =
             x >= 0 && x < N && y >= 0 && y < N ? tiles[idx(x, y)] : null;
         });
         let pointers = new Map(),
-          lastDist = 0;
+          lastDist = 0,
+          lastCenter = null;
+        function zoomAt(factor, clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          const x = clientX - rect.left - rect.width / 2;
+          const y = clientY - rect.top - rect.height / 2;
+          const next = clamp(zoom * factor, 0.15, 4);
+          const ratio = next / zoom;
+          offsetX = x - (x - offsetX) * ratio;
+          offsetY = y - (y - offsetY) * ratio;
+          zoom = next;
+        }
         canvas.addEventListener("pointerdown", (e) => {
           canvas.setPointerCapture(e.pointerId);
           pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          lastDist = 0;
+          lastCenter = null;
         });
         canvas.addEventListener("pointermove", (e) => {
           if (!pointers.has(e.pointerId)) return;
@@ -1798,22 +1823,29 @@
           }
           pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
           if (pointers.size === 2) {
-            let a = [...pointers.values()],
-              dist = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
-            if (lastDist) zoom = clamp((zoom * dist) / lastDist, 0.15, 4);
+            const a = [...pointers.values()];
+            const dist = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+            const center = {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
+            if (lastCenter) {
+              offsetX += center.x - lastCenter.x;
+              offsetY += center.y - lastCenter.y;
+            }
+            if (lastDist > 0 && dist > 0) zoomAt(dist / lastDist, center.x, center.y);
             lastDist = dist;
+            lastCenter = center;
           }
         });
         for (let name of ["pointerup", "pointercancel"])
           canvas.addEventListener(name, (e) => {
             pointers.delete(e.pointerId);
             lastDist = 0;
+            lastCenter = null;
           });
         canvas.addEventListener(
           "wheel",
           (e) => {
             e.preventDefault();
-            zoom = clamp(zoom * (e.deltaY > 0 ? 0.9 : 1.1), 0.15, 4);
+            zoomAt(e.deltaY > 0 ? 0.9 : 1.1, e.clientX, e.clientY);
           },
           { passive: false },
         );
@@ -1825,13 +1857,13 @@
           selected = null;
           offsetX = offsetY = 0;
           zoom = Math.min(
-            innerWidth / 1390,
-            Math.max(0.19, (innerHeight - 174) / 708),
+            canvas.getBoundingClientRect().width / 1390,
+            Math.max(0.19, (canvas.getBoundingClientRect().height - 174) / 708),
           );
         }
         $("home").onclick = home;
-        $("plus").onclick = () => (zoom = Math.min(4, zoom * 1.32));
-        $("minus").onclick = () => (zoom = Math.max(0.15, zoom / 1.32));
+        $("plus").onclick = () => zoomAt(1.32, canvas.getBoundingClientRect().left + canvas.getBoundingClientRect().width/2, canvas.getBoundingClientRect().top + canvas.getBoundingClientRect().height/2);
+        $("minus").onclick = () => zoomAt(1/1.32, canvas.getBoundingClientRect().left + canvas.getBoundingClientRect().width/2, canvas.getBoundingClientRect().top + canvas.getBoundingClientRect().height/2);
         $("reset").onclick = () => {
           $("renew").returnValue = "";
           $("renew").showModal();
