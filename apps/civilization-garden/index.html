@@ -412,15 +412,16 @@
           return Math.max(Math.abs(x-22),Math.abs(y-22)) === 10+wobble;
         };
         const reserve = (t) => (roadAt(t.x,t.y)&&!t.water) || belt(t.x,t.y);
+        let worldHubs=[],industryCenter={x:8,y:8};
         function district(x,y) {
-          const d=Math.hypot(x-22,y-22);
-          const industry=Math.sin(x*.21+seed*.17)+Math.cos(y*.22-seed*.13);
-          if(d<9&&industry<1)return "center";
-          if(industry>1.12&&d>9)return "industrial";
-          if(d>15&&Math.sin(x*.31+y*.24+seed)>.18)return "green";
+          const urban=worldHubs.some(h=>Math.hypot(x-h.x,y-h.y)<h.r);
+          const industry=Math.hypot(x-industryCenter.x,y-industryCenter.y)<9;
+          if(industry)return "industrial";
+          if(urban)return "center";
+          if(Math.sin(x*.23+y*.19+seed)>.46)return "green";
           return "residential";
         }
-        function buildingLimit(t){return t.zone==="center"?5:t.zone==="industrial"?2:t.zone==="green"?1:Math.hypot(t.x-22,t.y-22)<12?3:2;}
+        function buildingLimit(t){return t.zone==="center"?5:t.zone==="industrial"?2:t.zone==="green"?1:3;}
         function residents(t) {
           return t.building
             ? Math.round(
@@ -682,6 +683,10 @@
           frame = 0;
           acc = 0;
           seed = rand(0, 100);
+          const hubs = [{x:rand(9,35),y:rand(9,35),r:rand(6,10)}];
+          if(Math.random()<.48)hubs.push({x:rand(7,37),y:rand(7,37),r:rand(4,7)});
+          const industryHub={x:rand(6,38),y:rand(6,38)};
+          worldHubs=hubs;industryCenter=industryHub;
           const relief = rand(0.65, 1.65);
           const ridgeX = rand(7, 37), ridgeY = rand(7, 37);
           const ridgeAngle = rand(0, Math.PI * 2);
@@ -1056,6 +1061,7 @@
                       ];
               let type = types[Math.floor(Math.random() * types.length)];
               if(t.zone==="industrial")type=Math.random()<.8?"factory":"power";
+              if(t.zone==="green")type="park";
               if(t.zone==="residential"&&Math.random()<.6)type=["park","school","clinic"][Math.floor(rand(0,3))];
               if (
                 (type === "dome" ||
@@ -1077,12 +1083,29 @@
               t.tree = type === "park" ? 0.8 : 0;
             }
           }
+          if(year===120){
+            // Seed a real industrial district independently of random civic rolls.
+            const industrial=tiles.filter(t=>t.zone==="industrial"&&!t.water&&!t.road&&!t.rail&&!t.building&&!t.facility);
+            industrial.sort((a,b)=>Math.hypot(a.x-industryCenter.x,a.y-industryCenter.y)-Math.hypot(b.x-industryCenter.x,b.y-industryCenter.y));
+            for(const t of industrial.slice(0,Math.min(14,industrial.length))){
+              t.facility=Math.random()<.75?"factory":"power";t.tree=0;
+            }
+          }
+          if(year>120&&year%48===0){
+            const industrial=tiles.filter(t=>t.zone==="industrial"&&!t.water&&!t.road&&!t.rail&&!t.building&&!t.facility&&neighbors(t).some(n=>n.facility==="factory"||n.facility==="power"));
+            for(const t of industrial.slice(0,5)){t.facility=Math.random()<.8?"factory":"power";t.tree=0;}
+          }
           if(year>80&&year%24===0){
             const greens=tiles.filter(t=>t.zone==="green"&&!t.water&&!t.facility&&!t.road&&!t.rail&&!t.building);
             if(greens.length){
               const t=greens[Math.floor(rand(0,greens.length))];
-              t.facility=year>210&&Math.random()<.4?"themepark":"park";t.tree=.8;
-              for(const n of neighbors(t))if(n.zone==="green"&&!n.water&&!n.building&&!n.road&&!n.rail&&!n.facility&&Math.random()<.6){n.facility=t.facility;n.tree=.8;}
+              const existing=tiles.some(v=>v.facility==="themepark"||v.facility==="themepark_ride");
+              const makeTheme=year>210&&!existing&&Math.random()<.3;
+              t.facility=makeTheme?"themepark":"park";t.tree=.8;
+              let ride=0;
+              for(const n of neighbors(t))if(n.zone==="green"&&!n.water&&!n.building&&!n.road&&!n.rail&&!n.facility&&Math.random()<.85){
+                n.facility=makeTheme?(ride++%2?"themepark_ride":"themepark_plaza"):"park";n.tree=.8;
+              }
             }
           }
           if (year > 230 && year % 22 === 0) {
@@ -1177,6 +1200,13 @@
             ctx.strokeStyle="#f5dfad";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y-11,7,0,Math.PI*2);ctx.stroke();
             for(let i=0;i<6;i++){let a=i*Math.PI/3+motion*.12;line(x,y-11,x+Math.cos(a)*7,y-11+Math.sin(a)*7,"#e8f2dc",1);dot(x+Math.cos(a)*7,y-11+Math.sin(a)*7,1.7,i%2?"#ff9c72":"#ffdf81");}
             line(x-4,y-3,x,y-10,"#f2cba4",1.4);line(x+4,y-3,x,y-10,"#f2cba4",1.4);return;
+          }
+          if(k==="themepark_ride"||k==="themepark_plaza"){
+            polygon([[x,y-7],[x+13,y],[x,y+7],[x-13,y]],k==="themepark_ride"?"#8cba8c":"#d3b98c");
+            if(k==="themepark_ride"){
+              for(let i=-1;i<=1;i++)box(x+i*6,y+i*2,3,0,7+i%2*3,i%2?"#f8a27d":"#a9d6df","#648f9c","#f9e4b6");
+            }else{dot(x,y-2,4,"#86d4d1",2);line(x-8,y+2,x+8,y-2,"#f4e5b4",2);}
+            return;
           }
           if (k === "park") {
             polygon(
