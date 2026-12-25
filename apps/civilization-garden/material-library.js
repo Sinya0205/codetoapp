@@ -48,5 +48,10 @@ if(n===3){s+=p("M5 30L95 75V82L5 37Z","#d0ae7c");for(let j=0;j<8;j++){let x=7+j*
 if(n===4){s+=p("M5 15L50 38 95 15V21L50 45 5 22Z","#526765")+line("M5 15L50 38 95 15","#a6b9b5",2);s+=line("M50 43Q50 50 57 53V85Q57 90 63 92","#3d514e",6)+line("M50 43Q50 50 57 53V85Q57 90 63 92","#8fa4a0",2.5);for(let y of [62,78])s+=line("M53 "+y+"h8","#4c5f5b",1.5);}
 return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+s+'</svg>';
 }
-g.ArchitectureMaterials={names,svg:id=>id[0]==="E"?edge(id):/^[PCFD]/.test(id)?part(id):svg(id)};
+Object.assign(names,{B01:"コンクリート布基礎",B02:"天然石積み基礎",B03:"木造高床式基礎",B04:"段差対応型基礎"});
+function base(id){let n=Number(id.slice(1)),s="",p=(d,c)=>'<path d="'+d+'" fill="'+c+'"/>';
+if(n===3){for(let [x,y] of [[22,39],[50,53],[78,39],[50,24]]){s+=p("M"+(x-6)+" "+(y+30)+"l6 -3 7 3 -6 3Z","#a8aaa0")+p("M"+(x-3)+" "+y+"l4 2v30l-4 -2Z","#a27b4e")+p("M"+(x+1)+" "+(y+2)+"l4 -2v30l-4 2Z","#735337");}s+=p("M12 33L50 14 88 33 50 52Z","#c5a577")+p("M12 33L50 52V58L12 39Z","#a18056")+p("M50 52L88 33V39L50 58Z","#876745");for(let j=0;j<9;j++)s+=line("M"+(12+j*4.2)+" "+(33-j*2.1)+"l38 19","#8c6d48",.6);}
+else{s+=p("M10 39L50 59 90 39V67L50 87 10 67Z",n===2?"#aaa99c":"#b9bdb4")+p("M50 59L90 39V67L50 87Z",n===2?"#85897e":"#8e9890");if(n===2){for(let r=0;r<4;r++)for(let j=0;j<6;j++){let x=10+j*6.6,y=39+j*3.3+r*7;s+=p("M"+x+" "+y+"l5 2 1 4 -3 1 -3 -2Z",["#c0bfb1","#9a9e92","#b2b5a8"][(r+j)%3]);x=50+j*6.6;y=59-j*3.3+r*7;s+=p("M"+x+" "+y+"l5 -2 1 4 -3 3 -3 -1Z",["#92998e","#a5aa9d","#7e887c"][(r+j)%3]);}}else{for(let j=0;j<220;j++){let x=11+j*37.1%38,y=40+j*17.3%25+(x-10)*.5;s+='<circle cx="'+x+'" cy="'+y+'" r=".25" fill="'+(j%2?"#d9ddd4":"#8e978e")+'"/>';}}s+=p("M8 36L50 15 92 36 50 57Z","#d5d7cc")+p("M8 36L50 57V62L8 41Z","#b6bbb0")+p("M50 57L92 36V41L50 62Z","#919c91")+p("M15 36L50 19 85 36 50 53Z","#aaa99b");if(n===1)s+=p("M20 52l8 4v4l-8 -4Z M36 60l8 4v4l-8 -4Z","#58645d");if(n===4)s+=p("M10 67L50 87 90 67V73L50 93 10 73Z","#858f86")+p("M62 82L78 74 91 81 75 89Z","#d1d4c9")+p("M62 82L75 89V94L62 87Z","#a8afa4");}
+return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+s+'</svg>';}
+g.ArchitectureMaterials={names,svg:id=>id[0]==="B"?base(id):id[0]==="E"?edge(id):/^[PCFD]/.test(id)?part(id):svg(id)};
 })(globalThis);
