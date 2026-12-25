@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Architecture LAB Level 4</title><style>body{margin:0;background:#182321;color:#e4eee7;font:16px system-ui;text-align:center}canvas{width:min(100%,720px);height:auto}h2{font-weight:500}p{color:#aabbb0}</style><h2>Architecture LAB — LEVEL 04</h2><canvas id="c" width="900" height="760"></canvas><p>Depth-buffer rendering / Residential 004</p><script src="architecture-lab.js?v=02"></script><script>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Architecture LAB Level 4</title><style>body{margin:0;background:#182321;color:#e4eee7;font:16px system-ui;text-align:center}canvas{width:min(100%,720px);height:auto}h2{font-weight:500}p{color:#aabbb0}</style><h2>Architecture LAB — LEVEL 05 — FINAL</h2><canvas id="c" width="900" height="760"></canvas><p>Depth-buffer rendering / Residential 005</p><script src="architecture-lab.js?v=02"></script><script>
 const ctx=document.getElementById('c').getContext('2d');const a=ArchitectureLab.create(ctx,{scale:76,x:450,y:355});
 const {face,box,roof,window:win}=a;
 const ground=(x,y,w,d,z,c)=>face([[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]],c);
@@ -15,5 +15,28 @@ for(let i=0;i<9;i++)ground(3.45,3.15+i*.2,1.35,.012,.008,"#96968a");
 function tree(x,y,h){box(x-.055,y-.055,0,.11,.11,h*.65,{front:"#795d40",side:"#59462f",top:"#806447"});for(let k=0;k<3;k++){const z=h*(.35+k*.19),r=h*(.29-k*.06);const p=[x,y,z+h*.45];for(let j=0;j<8;j++){const t=j*Math.PI/4,u=t+Math.PI/4;face([[x+Math.cos(t)*r,y+Math.sin(t)*r,z],[x+Math.cos(u)*r,y+Math.sin(u)*r,z],p],["#769653","#648447","#54743d","#476638"][j%4]);}}}
 tree(.4,4.2,1.25);tree(4.65,.45,1.5);for(let i=0;i<5;i++)tree(.35+i*.25,3.45,.35);
 for(let i=0;i<9;i++){box(.2+i*.48,4.8,0,.07,.07,.38,{front:"#e5dcc7",side:"#b9ae98",top:"#f1e8d4"});if(i<8&&i!==3&&i!==4)for(const z of [.13,.28])box(.2+i*.48,4.82,z,.48,.035,.05,{front:"#e5dcc7",side:"#b9ae98",top:"#f1e8d4"});}
+
+// Architectural details: masonry foundation, shutters, balcony, bay window, landscaping.
+const mat={front:"#b7a48b",side:"#8f806e",top:"#d7c6ad"};
+box(.62,.52,-.015,2.76,2.71,.15,mat);
+for(const z of [.65,1.5])for(const x of [.88,2.45]){
+ for(const dx of [-.15,.64]){box(x+dx,3.205,z,.12,.035,.55,{front:"#527264",side:"#354e44",top:"#789185"});
+ for(let j=1;j<6;j++)box(x+dx,3.242,z+j*.08,.12,.012,.012,{front:"#9aa99a",side:"#566b5e",top:"#a2b1a2"});}
+ box(x-.04,3.2,z-.055,.7,.12,.055,mat);
+}
+box(.83,3.19,.16,.8,.42,.84,{front:"#e5d2b4",side:"#ad9c85",top:"#e5d2b4"});
+roof(.77,3.13,1,.92,.54,.25);win(.94,3.612,.31,.58,.5);win(1.631,3.25,.31,.29,.5,true);
+box(3.35,1.75,1.28,.62,1.05,.1,mat);
+for(let i=0;i<7;i++)box(3.94,1.75+i*.16,1.38,.035,.035,.43,{front:"#4d5550",side:"#39413c",top:"#788078"});
+box(3.94,1.75,1.8,.04,1.01,.04,{front:"#4d5550",side:"#39413c",top:"#788078"});
+for(const y of [1.75,2.75])box(3.35,y,1.8,.62,.04,.04,{front:"#4d5550",side:"#39413c",top:"#788078"});
+for(let i=0;i<3;i++)box(1.45-i*.04,3.65+i*.11,0,.8+i*.08,.12,.09-i*.025,mat);
+for(let i=0;i<10;i++){const x=.25+i*.25;ground(x,3.75,.18,.12,.009,"#6c814c");for(let j=0;j<3;j++)box(x+j*.045,3.78,.02,.04,.04,.09+(j%2)*.03,{front:"#c67b78",side:"#a55759",top:"#f4c4a0"});}
+box(2.75,4.62,0,.06,.06,.48,{front:"#78624a",side:"#594b3c",top:"#97836a"});box(2.66,4.55,.4,.24,.17,.16,{front:"#59776e",side:"#405c55",top:"#87a297"});
+// Compact car on driveway.
+box(3.7,3.65,.07,.85,1.05,.24,{front:"#53758a",side:"#35566b",top:"#8eacb8"});
+box(3.79,3.86,.31,.67,.58,.23,{front:"#8caab5",side:"#4b6978",top:"#9db8c2"});
+for(const y of [3.8,4.43])box(4.53,y,.025,.07,.18,.19,{front:"#30383b",side:"#252c30",top:"#4c5558"});
+for(const x of [3.77,4.32])box(x,4.701,.15,.14,.025,.08,{front:"#e8d7a6",side:"#bca57b",top:"#f7e8bd"});
 a.flush();
 </script></html>
