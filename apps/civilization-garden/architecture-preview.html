@@ -1,0 +1,19 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Architecture LAB Level 4</title><style>body{margin:0;background:#182321;color:#e4eee7;font:16px system-ui;text-align:center}canvas{width:min(100%,720px);height:auto}h2{font-weight:500}p{color:#aabbb0}</style><h2>Architecture LAB — LEVEL 04</h2><canvas id="c" width="900" height="760"></canvas><p>Depth-buffer rendering / Residential 004</p><script src="architecture-lab.js?v=02"></script><script>
+const ctx=document.getElementById('c').getContext('2d');const a=ArchitectureLab.create(ctx,{scale:76,x:450,y:355});
+const {face,box,roof,window:win}=a;
+const ground=(x,y,w,d,z,c)=>face([[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]],c);
+box(0,0,-.12,5,5,.12,{front:"#637c4b",side:"#526b42",top:"#91a76f"});
+ground(1.7,3.2,.65,1.8,.005,"#c9c1af");ground(3.45,3.05,1.35,1.95,.005,"#b7b3a7");
+box(.65,.55,0,2.7,2.65,2.2);roof(.55,.45,2.2,2.9,2.85,.95);
+box(1.05,1.05,2.65,.36,.38,.85,{front:"#a77b62",side:"#765a4a",top:"#51453c"});
+for(const z of [.65,1.5]){for(const x of [.88,2.45])win(x,3.201,z,.62,.55);for(const y of [.8,2.05])win(3.351,y,z,.65,.55,true)}
+box(1.45,3.2,0,.8,.45,.1,{top:"#b8ad9b"});face([[1.6,3.203,.1],[2.1,3.203,.1],[2.1,3.203,1.05],[1.6,3.203,1.05]],"#70543c");
+box(1.4,3.18,1.12,.95,.55,.1,{top:"#8e604b"});for(const x of [1.45,2.25])box(x,3.63,.1,.07,.07,1.02);
+box(3.35,1.35,0,1.25,1.75,1.05);roof(3.28,1.28,1.05,1.4,1.9,.4);
+face([[3.5,3.101,.08],[4.45,3.101,.08],[4.45,3.101,.86],[3.5,3.101,.86]],"#737b79");for(let i=1;i<8;i++)face([[3.5,3.102,.08+i*.095],[4.45,3.102,.08+i*.095],[4.45,3.102,.095+i*.095],[3.5,3.102,.095+i*.095]],"#aab0aa");
+for(let i=0;i<9;i++)ground(3.45,3.15+i*.2,1.35,.012,.008,"#96968a");
+function tree(x,y,h){box(x-.055,y-.055,0,.11,.11,h*.65,{front:"#795d40",side:"#59462f",top:"#806447"});for(let k=0;k<3;k++){const z=h*(.35+k*.19),r=h*(.29-k*.06);const p=[x,y,z+h*.45];for(let j=0;j<8;j++){const t=j*Math.PI/4,u=t+Math.PI/4;face([[x+Math.cos(t)*r,y+Math.sin(t)*r,z],[x+Math.cos(u)*r,y+Math.sin(u)*r,z],p],["#769653","#648447","#54743d","#476638"][j%4]);}}}
+tree(.4,4.2,1.25);tree(4.65,.45,1.5);for(let i=0;i<5;i++)tree(.35+i*.25,3.45,.35);
+for(let i=0;i<9;i++){box(.2+i*.48,4.8,0,.07,.07,.38,{front:"#e5dcc7",side:"#b9ae98",top:"#f1e8d4"});if(i<8&&i!==3&&i!==4)for(const z of [.13,.28])box(.2+i*.48,4.82,z,.48,.035,.05,{front:"#e5dcc7",side:"#b9ae98",top:"#f1e8d4"});}
+a.flush();
+</script></html>
