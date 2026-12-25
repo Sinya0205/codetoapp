@@ -38,5 +38,15 @@ if(n===0||n===2)s+='<circle cx="73" cy="51" r="2.5" fill="#d9bb70"/>';s+=rect(13
 return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+s+'</svg>';
 }
 
-g.ArchitectureMaterials={names,svg:id=>/^[PCFD]/.test(id)?part(id):svg(id)};
+Object.assign(names,{E01:"棟瓦",E02:"破風板",E03:"軒・垂木",E04:"雨樋・竪樋"});
+function edge(id){
+let s="",n=Number(id.slice(1));
+const p=(d,c)=>'<path d="'+d+'" fill="'+c+'"/>';
+if(n===1){for(let j=0;j<8;j++){let x=8+j*10.5,y=30+j*5.25;s+=p("M"+x+" "+y+"q5 -12 12 -5l8 4q-7 -7 -12 5Z","#bd805e")+p("M"+x+" "+y+"l12 6 8 -7 -12 -6Z","#965b43")+line("M"+x+" "+y+"q5 -12 12 -5","#e2ac83",1);}}
+if(n===2){s+=p("M5 70L50 15 95 70V77L50 23 5 77Z","#e5d8bc")+p("M5 77L50 23 95 77V82L50 30 5 82Z","#aa9578")+line("M5 70L50 15 95 70","#f3e9d2",1.5);}
+if(n===3){s+=p("M5 30L95 75V82L5 37Z","#d0ae7c");for(let j=0;j<8;j++){let x=7+j*11,y=39+j*5.5;s+=p("M"+x+" "+y+"l12 -6 5 2 -12 6v5l-5 -2Z","#8c603b")+p("M"+x+" "+y+"l12 -6 5 2 -12 6Z","#c6a16b");}s+=p("M5 30L95 75V81L5 36Z","#e5d7ba");}
+if(n===4){s+=p("M5 15L50 38 95 15V21L50 45 5 22Z","#526765")+line("M5 15L50 38 95 15","#a6b9b5",2);s+=line("M50 43Q50 50 57 53V85Q57 90 63 92","#3d514e",6)+line("M50 43Q50 50 57 53V85Q57 90 63 92","#8fa4a0",2.5);for(let y of [62,78])s+=line("M53 "+y+"h8","#4c5f5b",1.5);}
+return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+s+'</svg>';
+}
+g.ArchitectureMaterials={names,svg:id=>id[0]==="E"?edge(id):/^[PCFD]/.test(id)?part(id):svg(id)};
 })(globalThis);
