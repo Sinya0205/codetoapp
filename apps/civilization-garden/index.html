@@ -357,6 +357,7 @@
         <button id="create" value="yes">作り直す</button>
       </form>
     </dialog>
+    <script src="./architecture.js?v=1"></script>
     <script>
       (() => {
         "use strict";
@@ -1205,6 +1206,7 @@
           );
         }
         function drawFacility(t, x, y) {
+          if(window.CGArchitecture?.drawLandmark(ctx,t,x,y,motion))return;
           let k = t.facility;
           if(k==="themepark"){
             polygon([[x,y-7],[x+13,y],[x,y+7],[x-13,y]],"#78b68a");
@@ -1585,98 +1587,12 @@
                 ctx.stroke();
               }
               if (t.building) {
-                let b = Math.min(t.building,buildingLimit(t)),
-                  style = t.style,
-                  z = 6 + b * b * (b>=4?1.8:1.15) * (0.84 + style * 1.58),
-                  ww = b < 3 ? 8 : 7 + b * 0.8;
-                ctx.fillStyle = "#07141b66";
-                ctx.beginPath();
-                ctx.ellipse(px + 4, py + 3, ww * 1.4, 4, 0, 0, Math.PI * 2);
-                ctx.fill();
-                if (b === 1) {
-                  let wall = style < 0.5 ? "#d8b78d" : "#e0c7a5";
-                  box(px, py, ww, 0, 9, wall, "#b47d68", "#b8b7a2");
-                  polygon(
-                    [
-                      [px - ww - 2, py - 9 - ww * 0.23],
-                      [px, py - 16],
-                      [px + ww + 2, py - 9 - ww * 0.23],
-                      [px, py - 4],
-                    ],
-                    style < 0.5 ? "#ee7952" : "#38738a",
-                  );
-                  ctx.fillStyle = "#624d3d";
-                  ctx.fillRect(px - 3, py - 7, 3, 6);
-                } else if (b === 2) {
-                  box(
-                    px,
-                    py,
-                    ww,
-                    0,
-                    16,
-                    style < 0.5 ? "#e0c9a3" : "#b6c9b4",
-                    "#8a9c9b",
-                    "#f2d8a8",
-                  );
-                  line(px - ww + 1, py - 9, px - 1, py - 7, "#f8e7b6", 2);
-                  ctx.fillStyle = "#4f797b";
-                  ctx.fillRect(px - ww * 0.6, py - 14, 3, 4);
-                  ctx.fillRect(px + 2, py - 12, 3, 4);
-                } else if (b === 3) {
-                  box(px, py, ww, 0, z, "#b8b9b0", "#6c9094", "#d9d9ca");
-                  for (let j = 5; j < z - 4; j += 7) {
-                    line(px - ww + 2, py - j, px - 2, py - j + 1, "#f5df9c", 2);
-                    line(
-                      px + 2,
-                      py - j - 2,
-                      px + ww - 2,
-                      py - j - 4,
-                      "#b9e9df",
-                      2,
-                    );
-                  }
-                  line(px, py - z - 3, px, py - z - 10, "#d3e1da", 1);
-                } else {
-                  let modern = style < 0.63;
-                  box(
-                    px,
-                    py,
-                    ww,
-                    0,
-                    z,
-                    modern
-                      ? style < 0.32
-                        ? "#62b6c6"
-                        : "#95b6d0"
-                      : style > 0.85
-                        ? "#e1a378"
-                        : "#e7d8be",
-                    modern ? "#305576" : "#91685a",
-                    modern ? "#c5e4dc" : "#e3d8c1",
-                  );
-                  for (let j = 6; j < z - 3; j += 6) {
-                    line(
-                      px - ww + 2,
-                      py - j,
-                      px - 2,
-                      py - j + 1,
-                      modern ? "#e8dfb0" : "#b8f0e5",
-                      1.8,
-                    );
-                    line(
-                      px + 2,
-                      py - j - 2,
-                      px + ww - 2,
-                      py - j - 4,
-                      modern ? "#a9e6e7" : "#f4e3af",
-                      1.8,
-                    );
-                  }
-                  if (b >= 5 && style > 0.78) {
-                    line(px, py - z - 3, px, py - z - 18, "#a7c9cf", 1.5);
-                    ctx.fillStyle = "#e4b68b";
-                    ctx.fillRect(px - 2, py - z - 19, 4, 3);
-                  }
+                const level=Math.min(t.building,buildingLimit(t));
+                if(window.CGArchitecture){
+                  window.CGArchitecture.drawBuilding(ctx,t,px,py,level);
+                }else{
+                  // Graceful fallback if the external renderer has not loaded.
+                  box(px,py,8,0,8+level*level*2,"#9eb8b7","#5d8997","#dbe1d2");
                 }
               }
               if (t.fire > 0.1) {
