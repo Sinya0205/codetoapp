@@ -12,5 +12,31 @@ else{let w=id==="W03"?100:id==="W01"?16:id==="W04"?15:10;for(let r=0;r<rows;r++)
 for(let i=0;i<350;i++){let x=i*37.71%100,y=i*13.37%100;s+=line("M"+x+" "+y+(id==="R04"?"v":"h")+(1+i%3*.5),i%2?p[1]:p[2],.35);}}
 }else if(names[id]){let arch=id==="N03",wood=id==="N04",modern=id==="N02",frame=wood?"#76583b":modern?"#303b3f":"#f4ead8",glass=wood?"#c9a46d":"#789da9";s='<defs><linearGradient id="glass" x2=".8" y2="1"><stop stop-color="'+(wood?"#f0d5a1":"#b6d4dc")+'"/><stop offset="1" stop-color="'+(wood?"#93754f":"#344f61")+'"/></linearGradient></defs>';if(arch){s+='<path d="M15 95V40A35 35 0 0 1 85 40V95Z" fill="#e4d0ac"/><path d="M21 89V40A29 29 0 0 1 79 40V89Z" fill="url(#glass)"/>'+line("M50 11V89 M21 40H79 M21 65H79 M30 20L50 40 70 20",frame,3);}else{let x=id==="N01"?24:5,w=100-2*x;s+=rect(x,5,w,90,frame)+rect(x+4,9,w-8,82,"url(#glass)");for(let i=1;i<(wood?10:modern?3:2);i++){let n=wood?10:modern?3:2;s+=line("M"+(x+4+(w-8)*i/n)+" 9V91",frame,wood?1.5:3);}for(let i=1;i<(wood?6:modern?2:3);i++){let n=wood?6:modern?2:3;s+=line("M"+(x+4)+" "+(9+82*i/n)+"h"+(w-8),frame,2);}if(id==="N01")for(let x of [3,79]){s+=rect(x,5,18,90,"#42675c");for(let j=0;j<15;j++)s+=line("M"+(x+2)+" "+(8+j*5.7)+"h14","#87a297",1.4);}}}else throw Error("Unknown material "+id);
 return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><clipPath id="bounds"><rect width="100" height="100"/></clipPath></defs><g clip-path="url(#bounds)">'+s+'</g></svg>';}
-g.ArchitectureMaterials={names,svg};
+
+Object.assign(names,{P01:"ギリシャ風石柱",P02:"洋風レンガ柱",P03:"和風木造柱",P04:"モダンコンクリート柱",C01:"洋風レンガ煙突",C02:"石造り煙突",C03:"モダン金属煙突",C04:"工業用大型煙突",F01:"コンクリート土間",F02:"乱形天然石敷き",F03:"テラコッタタイル",F04:"洗い出し仕上げ",D01:"洋風木製玄関",D02:"モダンガラス玄関",D03:"重厚アイアン扉",D04:"和風引き戸"});
+function part(id){
+let n=Number(id.slice(1))-1,k=id[0],s="",p=["#d9cfb8","#ad7156","#a78150","#bfc4be"],shade=["#968c79","#80503d","#735132","#8d9692"];
+const path=(d,c)=>'<path d="'+d+'" fill="'+c+'"/>';
+if(k==="P"||k==="C"){
+let chimney=k==="C",metal=chimney&&n>=2,x=metal?38:30,w=metal?24:40,y=chimney?18:12;
+if(metal){s+='<defs><linearGradient id="metal"><stop stop-color="#657574"/><stop offset=".35" stop-color="#e0e5e1"/><stop offset="1" stop-color="#535e5b"/></linearGradient></defs>';s+=rect(x,y,w,72,"url(#metal)");s+='<ellipse cx="50" cy="'+y+'" rx="12" ry="5" fill="#a9b5b1"/><ellipse cx="50" cy="'+y+'" rx="8" ry="3" fill="#303b39"/>';for(let j=0;j<3;j++)s+=rect(x,y+15+j*22,w,3,n===3?"#a65843":"#667471");}
+else{s+=path("M30 "+y+"L50 "+(y+10)+"V90L30 80Z",chimney?n===0?p[1]:"#b0ada0":p[n])+path("M50 "+(y+10)+"L70 "+y+"V80L50 90Z",chimney?n===0?shade[1]:"#85877d":shade[n]);if(n===1||chimney){for(let j=0;j<10;j++){let a=y+j*6.5;s+=line("M30 "+a+"l20 10 20 -10","#d2b49b",.7);s+=line("M"+(j%2?36:43)+" "+(a+(j%2?3:6.5))+"v6","#d2b49b",.6);}}else{for(let j=0;j<12;j++)s+=line("M"+(31+j*1.5)+" "+(y+j*.75)+"V"+(80+j*.75),n===0?"#a49a84":"#795333",.45);}
+s+=path("M25 "+(y-3)+"L50 "+(y-15)+" 75 "+(y-3)+" 50 "+(y+10)+"Z","#d5c9b4")+path("M25 "+(y-3)+"L50 "+(y+10)+"V"+(y+15)+"L25 "+(y+2)+"Z","#b8ab95")+path("M50 "+(y+10)+"L75 "+(y-3)+"V"+(y+2)+"L50 "+(y+15)+"Z","#958977");if(chimney)s+=path("M35 "+(y-3)+"L50 "+(y-10)+" 65 "+(y-3)+" 50 "+(y+4)+"Z","#303530");}
+if(!chimney)s+=path("M24 84L50 97 76 84 50 72Z","#c8c4b6")+path("M24 84L50 97V100L24 87Z","#99998c")+path("M50 97L76 84V87L50 100Z","#777e75");
+}else if(k==="F"){
+s=rect(0,0,100,100,["#c2c5bd","#9c9e90","#b7a18b","#b7b4a5"][n]);
+if(n===0||n===3){for(let j=0;j<(n===3?1450:750);j++)s+='<circle cx="'+(j*37.173%100)+'" cy="'+(j*19.731%100)+'" r="'+(n===3?.4+j%5*.17:.15+j%5*.12)+'" fill="'+(n===3?["#77786e","#d8d2c0","#a28f77","#e2dfd1","#92968c","#b3a58d"][j%6]:j%2?"#e5e7df":"#92998f")+'" opacity=".75"/>';if(n===0)s+=line("M50 0V100 M0 50H100","#888f86",1.2);}
+else{let count=n===1?6:7,w=100/count;for(let j=0;j<count*count;j++){let x=j%count*w,y=Math.floor(j/count)*w,c=(n===1?["#c1c0ae","#a8ac9f","#b5b4a4","#929a8f"]:["#b87c59","#c38a64","#aa6e4e","#c18a6a"])[(j*7+Math.floor(j/count))%4];s+=n===1?path("M"+(x+1)+" "+(y+2)+"l"+(w*.5)+" -1 "+(w*.38)+" 4 -1 "+(w*.55)+" -6 2 -7 -2Z",c):rect(x+.6,y+.6,w-1.2,w-1.2,c);s+=line("M"+(x+2)+" "+(y+w-2)+"V"+(y+2)+"h"+(w-4),"#dfc4a5",.6);}}
+}else if(k==="D"){
+s=rect(17,4,66,96,"#514b40")+rect(21,8,58,92,["#9b6944","#303e43","#4e5551","#a38051"][n]);
+if(n===0){for(let j=0;j<45;j++)s+=line("M"+(22+j*1.25)+" 9q2 40 0 90",j%2?"#c09565":"#714b32",.35);for(let y of [15,55])s+=rect(27,y,46,32,"#704c32")+rect(30,y+3,40,26,"#a97a50");}
+if(n===1){s+=rect(25,12,50,83,"#789da8")+path("M25 12H48L25 60Z M65 12H75V38L40 95H25Z","#a9c6cc")+line("M50 12V95","#34454b",2)+line("M45 48V65 M55 48V65","#d5dfdf",2);}
+if(n===2){s+=path("M27 47V32A23 23 0 0 1 73 32V47Z","#758f96");for(let x of [34,42,50,58,66])s+=line("M"+x+" 22V47","#343b37",1.6);s+=rect(27,55,46,36,"#343b37")+rect(30,58,40,30,"#59615b")+line("M50 60Q30 73 50 85Q70 73 50 60Z","#a79b7c",1.4);}
+if(n===3){s+=rect(24,12,52,83,"#e0c28b");for(let j=0;j<=10;j++)s+=line("M"+(24+j*5.2)+" 12V95","#785735",1.3);for(let y of [12,33,54,75,95])s+=line("M24 "+y+"H76","#785735",1.5);s+=line("M50 8V100","#62482e",3)+line("M46 55V64 M54 55V64","#463e31",2);}
+if(n===0||n===2)s+='<circle cx="73" cy="51" r="2.5" fill="#d9bb70"/>';s+=rect(13,97,74,3,"#bcb8aa");
+}
+return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+s+'</svg>';
+}
+
+g.ArchitectureMaterials={names,svg:id=>/^[PCFD]/.test(id)?part(id):svg(id)};
 })(globalThis);
