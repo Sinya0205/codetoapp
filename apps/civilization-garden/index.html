@@ -326,6 +326,7 @@
     </aside>
     <div id="hint">タップで観察　·　ピンチで拡大</div>
     <nav>
+      <select id="inspect" aria-label="ワールド検査" title="ワールド検査" style="background:#14343c;color:#c5e9df;border:1px solid #477c7b;border-radius:9px;max-width:100px;font-size:11px"><option value="normal">通常表示</option><option value="terrain">地形</option><option value="zone">地区</option><option value="transport">交通</option><option value="buildings">建物</option></select>
       <button id="minus" aria-label="縮小">−</button
       ><button id="home" aria-label="全体を表示" title="全体を表示">⌖</button
       ><button id="plus" aria-label="拡大">＋</button>
@@ -352,6 +353,7 @@
       <small>NEW WORLD</small>
       <h2>新しい世界を作りますか？</h2>
       <p>現在の文明と地形は失われます。</p>
+      <label style="display:block;margin:12px 0;color:#c7e7df">マップサイズ <select id="world-size" style="margin-left:8px;background:#183943;color:white;border:1px solid #7fa9a3;border-radius:8px;padding:8px"><option value="44">標準 44×44</option><option value="88">大陸 88×88（面積4倍）</option></select></label>
       <form method="dialog">
         <button>キャンセル</button>
         <button id="create" value="yes">作り直す</button>
@@ -363,9 +365,14 @@
         "use strict";
         const canvas = document.querySelector("canvas"),
           ctx = canvas.getContext("2d"),
-          N = 44,
           TW = 30,
           TH = 15;
+        let N = 44,
+          worldSize = 44,
+          inspectMode = "normal";
+        /*
+          TW = 30,
+          TH = 15; */
         let tiles = [],
           year = 0,
           generation = 1,
@@ -393,6 +400,9 @@
           );
         }
         let motion = 0;
+        const center = () => (N-1)/2;
+        const mapHeight = () => (N-1)*TH;
+        const mapHalfWidth = () => (N-1)*TW/2;
         // Terrain-aware, meandering transport corridors. Keep roads on tile
         // centers so all existing buildings and vehicle renderers remain valid.
         const street = (n) => n % 7 === 1;
@@ -410,7 +420,7 @@
         };
         const belt = (x,y) => {
           const wobble = Math.round(Math.sin((x+y)*0.16+seed)*2);
-          return Math.max(Math.abs(x-22),Math.abs(y-22)) === 10+wobble;
+          return Math.max(Math.abs(x-center()),Math.abs(y-center())) === Math.round(N*.23)+wobble;
         };
         const reserve = (t) => (roadAt(t.x,t.y)&&!t.water) || belt(t.x,t.y);
         let worldHubs=[],industryCenter={x:8,y:8};
@@ -433,9 +443,9 @@
             : 0;
         }
         function plan() {
-          const radius = Math.min(21, 4 + Math.floor(year / 52));
+          const radius = Math.min(N/2, 4 + Math.floor(year / 34));
           for (const t of tiles) {
-            let r = Math.max(Math.abs(t.x - 22), Math.abs(t.y - 22));
+            let r = Math.min(...worldHubs.map(h=>Math.max(Math.abs(t.x-h.x),Math.abs(t.y-h.y))));
             if (year >= 28 && r <= radius && roadAt(t.x,t.y) && !t.water)
               t.road = true;
             if (year >= 180 && belt(t.x, t.y)) t.rail = true;
@@ -683,13 +693,15 @@
           home();
           frame = 0;
           acc = 0;
+          N = worldSize;
           seed = rand(0, 100);
-          const hubs = [{x:rand(9,35),y:rand(9,35),r:rand(6,10)}];
-          if(Math.random()<.48)hubs.push({x:rand(7,37),y:rand(7,37),r:rand(4,7)});
-          const industryHub={x:rand(6,38),y:rand(6,38)};
+          const hubs = [{x:rand(N*.2,N*.8),y:rand(N*.2,N*.8),r:rand(6,11)}];
+          if(Math.random()<.65)hubs.push({x:rand(N*.15,N*.85),y:rand(N*.15,N*.85),r:rand(5,9)});
+          if(N>44&&Math.random()<.55)hubs.push({x:rand(N*.15,N*.85),y:rand(N*.15,N*.85),r:rand(5,8)});
+          const industryHub={x:rand(N*.15,N*.85),y:rand(N*.15,N*.85)};
           worldHubs=hubs;industryCenter=industryHub;
           const relief = rand(0.65, 1.65);
-          const ridgeX = rand(7, 37), ridgeY = rand(7, 37);
+          const ridgeX = rand(N*.16,N*.84), ridgeY = rand(N*.16,N*.84);
           const ridgeAngle = rand(0, Math.PI * 2);
           tiles = [];
           year = 0;
@@ -732,13 +744,14 @@
               });
             }
           for (let i = 0; i < 24; i++) {
-            let x = 21 + Math.floor(rand(-5, 6)),
-              y = 22 + Math.floor(rand(-5, 6));
+            let x = Math.round(worldHubs[0].x + rand(-5, 6)),
+              y = Math.round(worldHubs[0].y + rand(-5, 6));
+            if(x<0||y<0||x>=N||y>=N)continue;
             let t = tiles[idx(x, y)];
             if (!t.water && !reserve(t)) t.building = 1;
           }
           pop = tiles.filter((t) => t.building).length * 4;
-          announce("🌱 新しい文明", "川沿いに最初の集落が生まれました。");
+          announce("🌱 新しい文明", `${N}×${N}の新世界。丘陵・都市圏・工業地区を自動生成しました。`);
           updateUI();
         }
         function announce(a, b) {
@@ -1353,7 +1366,7 @@
           ctx.save();
           ctx.translate(w / 2 + offsetX, h * 0.5 + offsetY);
           ctx.scale(zoom, zoom);
-          for (let r of [727, 774]) {
+          for (let r of [mapHalfWidth()*1.1,mapHalfWidth()*1.18]) {
             ctx.beginPath();
             ctx.ellipse(0, 22, r, r * 0.49, 0, 0, Math.PI * 2);
             ctx.strokeStyle = "#b5dece21";
@@ -1365,30 +1378,30 @@
             ctx.fillStyle = "#eac681";
             ctx.beginPath();
             ctx.arc(
-              727 * Math.cos(a),
-              22 + 356 * Math.sin(a),
+              mapHalfWidth()*1.1 * Math.cos(a),
+              22 + mapHalfWidth()*.54 * Math.sin(a),
               i % 3 ? 1.6 : 3,
               0,
               7,
             );
             ctx.fill();
           }
-          ctx.translate(0, -341);
+          ctx.translate(0, -mapHeight()/2-11);
           polygon(
             [
               [0, -8],
-              [660, 322],
-              [0, 653],
-              [-660, 322],
+              [mapHalfWidth()+15, mapHeight()/2],
+              [0, mapHeight()+8],
+              [-mapHalfWidth()-15, mapHeight()/2],
             ],
             "#67ae93",
           );
           for (let side of [-1, 1])
             for (let i = 0; i < N; i++) {
-              let x = side * i * 15,
-                y = 652.5 - i * 7.5,
+              let x = side * i * TW/2,
+                y = mapHeight() - i * TH/2,
                 water =
-                  tiles[side === 1 ? idx(43, 43 - i) : idx(43 - i, 43)].water;
+                  tiles[side === 1 ? idx(N-1, N-1-i) : idx(N-1-i, N-1)].water;
               for (let [d, c] of [
                 [36, side === 1 ? "#183039" : "#30404a"],
                 [26, side === 1 ? "#433e40" : "#785343"],
@@ -1457,6 +1470,20 @@
                 ctx.lineTo(px+12,py+1);
                 ctx.lineTo(px,py+5);
                 ctx.fill();
+              }
+              if(inspectMode!=="normal"){
+                const palette=inspectMode==="zone"?
+                  {center:"#f2bd79",residential:"#9ac4df",industrial:"#c7a5da",green:"#79c993"}:
+                  inspectMode==="transport"?
+                  {road:"#f1d17e",rail:"#e49bc9",water:"#4b9dcb",empty:"#46636c"}:
+                  inspectMode==="buildings"?
+                  {building:"#e6c28e",facility:"#9fd8c7",empty:"#385b64"}:null;
+                const c=inspectMode==="zone"?palette[t.zone]:
+                  inspectMode==="transport"?(t.rail?palette.rail:t.road?palette.road:t.water?palette.water:palette.empty):
+                  inspectMode==="buildings"?(t.facility?palette.facility:t.building?palette.building:palette.empty):
+                  t.water?"#428fbd":t.h>.5?"#b5c7a5":t.h<-.12?"#448c75":"#83b17b";
+                polygon([[px,py-TH/2],[px+TW/2,py],[px,py+TH/2],[px-TW/2,py]],c);
+                continue;
               }
               if (t.water && !icy && t.style > 0.56) {
                 let m = Math.sin(frame * 0.17 + x + y) * 3;
@@ -1833,7 +1860,7 @@
             return;
           const rect = canvas.getBoundingClientRect();
           let u = (e.clientX - rect.left - rect.width / 2 - offsetX) / zoom / 30,
-            v = ((e.clientY - rect.top - rect.height / 2 - offsetY) / zoom + 341) / 15;
+            v = ((e.clientY - rect.top - rect.height / 2 - offsetY) / zoom + mapHeight()/2+11) / TH;
           let x = Math.round(v + u),
             y = Math.round(v - u);
           selected =
@@ -1901,8 +1928,8 @@
           selected = null;
           offsetX = offsetY = 0;
           zoom = Math.min(
-            canvas.getBoundingClientRect().width / 1390,
-            Math.max(0.19, (canvas.getBoundingClientRect().height - 174) / 708),
+            canvas.getBoundingClientRect().width / (N*TW*1.06),
+            Math.max(0.09, (canvas.getBoundingClientRect().height - 174) / (N*TH*1.1)),
           );
         }
         $("home").onclick = home;
@@ -1913,8 +1940,9 @@
           $("renew").showModal();
         };
         $("renew").onclose = () => {
-          if ($("renew").returnValue === "yes") reset();
+          if ($("renew").returnValue === "yes") {worldSize=Number($("world-size").value)||44;reset();home();}
         };
+        $("inspect").onchange = e => {inspectMode=e.target.value;};
         $("disaster").onchange = (e) => {
           if (e.target.value) catastrophe(e.target.value);
           e.target.value = "";
