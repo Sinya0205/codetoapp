@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>WORLD FACTORY — Furniture</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f1efe9;
+      color: #242922;
+      font: 14px system-ui;
+      --dark: #183e34;
+      --line: #dcded6;
+    }
+    header,
+    section,
+    nav,
+    footer,
+    .row,
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    header {
+      background: #fffef9;
+      padding: 0 3vw;
+      height: 68px;
+      border-bottom: 1px solid var(--line);
+    }
+    header b {
+      font: 900 18px Arial;
+      letter-spacing: 1px;
+    }
+    header span {
+      margin-left: auto;
+    }
+    small,
+    label {
+      font: bold 11px monospace;
+      letter-spacing: 0.11em;
+      color: #687569;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      height: calc(100dvh - 68px);
+    }
+    article {
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    aside {
+      padding: 24px;
+      background: #fffef9;
+      overflow: auto;
+    }
+    h1 {
+      font: normal 36px Georgia;
+      margin: 7px 0 2px;
+    }
+    .caption {
+      position: absolute;
+      left: 4%;
+      top: 5%;
+      pointer-events: none;
+    }
+    button,
+    select {
+      background: #fffef9;
+      border: 1px solid var(--line);
+      color: inherit;
+      font: 600 13px system-ui;
+      border-radius: 9px;
+      padding: 10px;
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #779487;
+    }
+    .on,
+    #save {
+      background: var(--dark);
+      color: white;
+    }
+    nav {
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    section {
+      justify-content: space-between;
+      margin: 19px 0 10px;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 20px 0;
+    }
+    .row > * {
+      flex: 1;
+      min-width: 0;
+    }
+    .row button {
+      padding: 10px 4px;
+    }
+    input {
+      accent-color: var(--dark);
+      width: 100%;
+      cursor: pointer;
+    }
+    input[type="color"] {
+      padding: 0;
+      border: none;
+      background: none;
+      height: 34px;
+      width: 46px;
+    }
+    footer {
+      position: absolute;
+      bottom: 4%;
+      left: 4%;
+      right: 4%;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    footer small {
+      color: #344738;
+    }
+    .tools {
+      position: absolute;
+      top: 5%;
+      right: 4%;
+    }
+    .tools button,
+    footer button {
+      background: #ffffffbf;
+    }
+    .tools .on {
+      background: var(--dark);
+    }
+    output {
+      font: 13px monospace;
+    }
+    #stock {
+      display: grid;
+      gap: 5px;
+      max-height: 180px;
+      overflow: auto;
+    }
+    #notice {
+      color: #24614d;
+      font-size: 12px;
+      min-height: 20px;
+      margin-top: 10px;
+    }
+    #mark {
+      background: #da673d;
+      color: white;
+      padding: 6px;
+      border-radius: 7px;
+      font-size: 18px;
+    }
+    @media (max-width: 790px) {
+      header {
+        height: 53px;
+      }
+      header b {
+        font-size: 15px;
+      }
+      header small {
+        display: none;
+      }
+      main {
+        display: block;
+        height: auto;
+      }
+      article {
+        height: 47dvh;
+        min-height: 305px;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: #f1efe9;
+      }
+      aside {
+        padding: 16px;
+      }
+      h1 {
+        font-size: 23px;
+      }
+      .tools {
+        gap: 4px;
+      }
+      .tools button {
+        font-size: 11px;
+        padding: 8px;
+      }
+      footer {
+        bottom: 8px;
+      }
+      footer small {
+        font-size: 9px;
+        letter-spacing: 0;
+      }
+      footer button {
+        padding: 7px;
+      }
+      section {
+        margin: 13px 0 6px;
+      }
+      hr {
+        margin: 14px 0;
+      }
+    }
+  </style>
+  <header>
+    <b id="mark">◇</b><b>WORLD FACTORY</b><small> /　FURNITURE STUDIO</small
+    ><span></span><button id="random">✦ 別案</button
+    ><button id="save">＋ 保存</button>
+  </header>
+  <main>
+    <article>
+      <canvas></canvas>
+      <div class="caption">
+        <small id="code"></small>
+        <h1 id="name"></h1>
+        <div id="size"></div>
+      </div>
+      <div class="tools">
+        <button id="turn">自動回転</button><button id="home">全景</button>
+      </div>
+      <footer>
+        <small id="stats"></small>
+        <div>
+          <button id="front">正面</button> <button id="top">真上</button>
+          <button id="png">PNG</button>
+        </div>
+      </footer>
+    </article>
+    <aside>
+      <small>01　/　家具の種類</small>
+      <nav style="margin-top: 12px"></nav>
+      <section>
+        <label>デザイン</label
+        ><select id="style">
+          <option value="soft">ラウンド</option>
+          <option value="square">直線</option>
+          <option value="slat">格子</option>
+        </select>
+      </section>
+      <hr />
+      <small>02　/　素材と寸法</small>
+      <section>
+        木材<select id="wood">
+          <option value="oak">オーク</option>
+          <option value="walnut">ウォールナット</option>
+          <option value="ash">ホワイトアッシュ</option>
+          <option value="black">黒染め</option>
+        </select>
+      </section>
+      <section>張地・アクセント<input type="color" id="tone" /></section>
+      <div id="ranges"></div>
+      <hr />
+      <section>
+        <small>03　/　描画精度</small
+        ><select id="lod">
+          <option value="0">近景・詳細</option>
+          <option value="1">中景・標準</option>
+          <option value="2">遠景・軽量</option>
+        </select>
+      </section>
+      <div class="row">
+        <button id="copy">設定をコピー</button
+        ><button id="glb">3D保存 ↓</button>
+      </div>
+      <div id="notice" role="status"></div>
+      <hr />
+      <section>
+        <small id="count"></small><button id="json">一括出力</button
+        ><button id="read">読込</button
+        ><input hidden type="file" id="file" accept=".json" />
+      </section>
+      <div id="stock"></div>
+    </aside>
+  </main>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><script type="module">import * as T from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+const $ = (id) => document.getElementById(id),
+  canvas = document.querySelector("canvas"),
+  scene = new T.Scene(),
+  r = new T.WebGLRenderer({
+    canvas,
+    antialias: true,
+    preserveDrawingBuffer: true,
+  }),
+  cam = new T.PerspectiveCamera(33, 1, 0.01, 100),
+  orbit = new OrbitControls(cam, canvas);
+r.setPixelRatio(Math.min(devicePixelRatio, 2));
+r.shadowMap.enabled = true;
+r.shadowMap.type = T.PCFSoftShadowMap;
+scene.background = new T.Color("#f1efe9");
+let sun = new T.DirectionalLight(0xfff1dc, 2.05);
+sun.position.set(-3, 5, 3);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {
+  left: -2,
+  right: 2,
+  top: 2,
+  bottom: -2,
+  near: 0.2,
+  far: 14,
+});
+sun.shadow.normalBias = 0.002;
+sun.shadow.bias = -0.00015;
+scene.add(sun, new T.HemisphereLight(0xfffaff, 0xffebdc, 1.84));
+let floor = new T.Mesh(
+  new T.PlaneGeometry(100, 100),
+  new T.ShadowMaterial({ opacity: 0.19 }),
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+function texture(wood) {
+  let c = document.createElement("canvas");
+  c.width = c.height = 512;
+  let g = c.getContext("2d");
+  g.fillStyle = "#eee9dc";
+  g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < (wood ? 1250 : 44000); i++) {
+    let x = Math.random() * 512,
+      y = Math.random() * 512;
+    g.fillStyle = g.strokeStyle = wood
+      ? "rgba(94,49,23," + Math.random() * 0.2 + ")"
+      : i % 2
+        ? "#ffffff72"
+        : "#25150435";
+    if (wood) {
+      g.beginPath();
+      g.moveTo(x - 130, y);
+      g.bezierCurveTo(
+        x - 50,
+        y + Math.sin(y / 19) * 9,
+        x + 60,
+        y + Math.sin(y / 14) * 6,
+        x + 140,
+        y,
+      );
+      g.lineWidth = Math.random() * 1.5;
+      g.stroke();
+    } else g.fillRect(x, y, 2, 1);
+  }
+  let t = new T.CanvasTexture(c);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.repeat.set(wood ? 1 : 3, wood ? 2 : 3);
+  t.colorSpace = T.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+const grain = texture(true),
+  cloth = texture(false);
+const types = {
+  chair: ["チェア", "Lounge Chair", 78, 80, 82],
+  sofa: ["ソファ", "Studio Sofa", 196, 88, 83],
+  table: ["テーブル", "Dining Table", 158, 82, 74],
+  shelf: ["本棚", "Open Shelf", 100, 36, 172],
+  sideboard: ["収納", "Sideboard", 160, 44, 83],
+  bed: ["ベッド", "Platform Bed", 156, 210, 98],
+};
+const woods = {
+    oak: "#c89156",
+    walnut: "#7b4930",
+    ash: "#ead3a9",
+    black: "#37332f",
+  },
+  tones = ["#427468", "#b75934", "#d2aa71", "#485673", "#dad5c9", "#893942"];
+function recipe(o = {}) {
+  let type = Object.hasOwn(types, o.type) ? o.type : "chair",
+    d = types[type],
+    p = {
+      type,
+      style: ["square", "slat"].includes(o.style) ? o.style : "soft",
+      wood: Object.hasOwn(woods, o.wood) ? o.wood : "walnut",
+      tone: /^#?[0-9a-f]{6}$/i.test(o.tone) ? "#" + o.tone.slice(-6) : tones[0],
+      lod: [0, 1, 2].includes(+o.lod) ? +o.lod : 0,
+    };
+  for (let [i, k] of ["w", "d", "h"].entries())
+    p[k] = Math.round(
+      Math.min(
+        d[i + 2] * 1.4,
+        Math.max(d[i + 2] * 0.7, Number(o[k]) || d[i + 2]),
+      ),
+    );
+  return p;
+}
+let p = recipe(),
+  model,
+  stock = [],
+  serial = 0;
+const key = "worldFactoryFurniture1";
+try {
+  stock = JSON.parse(localStorage.getItem(key) || "[]").map(recipe);
+} catch {}
+function build() {
+  if (model) {
+    scene.remove(model);
+    model.traverse((n) => {
+      n.geometry?.dispose();
+      n.material?.dispose();
+    });
+  }
+  model = new T.Group();
+  model.name = p.type;
+  scene.add(model);
+  let { type, w, d, h, lod, style } = p,
+    soft = style === "soft",
+    slat = style === "slat",
+    fine = !lod,
+    low = lod === 2;
+  model.scale.setScalar(0.01);
+  const mat = (color, map, metalness = 0) =>
+    new T.MeshStandardMaterial({
+      color,
+      map: low ? null : map || null,
+      roughness: metalness ? 0.36 : 0.78,
+      metalness,
+    });
+  let wood = mat(woods[p.wood], grain),
+    fabric = mat(p.tone, cloth),
+    trim = mat(new T.Color(p.tone).multiplyScalar(0.59)),
+    brass = mat("#d9a555", null, 0.45),
+    linen = mat("#fff4d9", cloth),
+    dark = mat("#342e26"),
+    leaf = mat("#427461");
+  function mesh(g, m, x, y, z) {
+    let obj = new T.Mesh(g, m);
+    obj.position.set(x, y, z);
+    obj.castShadow = obj.receiveShadow = true;
+    model.add(obj);
+    return obj;
+  }
+  function box(x, y, z, a, b, c, m = wood, r = 1) {
+    return mesh(
+      low || r === 0
+        ? new T.BoxGeometry(a, b, c)
+        : new RoundedBoxGeometry(
+            a,
+            b,
+            c,
+            fine ? 2 : 1,
+            Math.min(r, a / 2, b / 2, c / 2),
+          ),
+      m,
+      x,
+      y,
+      z,
+    );
+  }
+  function rod(a, b, r1, r2, m = wood) {
+    let u = new T.Vector3(...a),
+      v = new T.Vector3(...b),
+      axis = v.clone().sub(u),
+      o = mesh(
+        new T.CylinderGeometry(r2, r1, axis.length(), low ? 5 : fine ? 16 : 8),
+        m,
+        ...u.lerp(v, 0.5).toArray(),
+      );
+    o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), axis.normalize());
+    return o;
+  }
+  function seam(a, b) {
+    if (fine) rod(a, b, 0.29, 0.29, trim);
+  }
+  function legs(y, inset = 7, splay = 3) {
+    for (let i of [-1, 1])
+      for (let j of [-1, 1]) {
+        let x = i * (w / 2 - inset),
+          z = j * (d / 2 - inset),
+          a = x + i * splay,
+          b = z + j * splay;
+        rod([a, 0, b], [x, y, z], 1.75, 3);
+        if (fine)
+          rod(
+            [a, 0, b],
+            [a - (i * splay * 2) / y, 2, b - (j * splay * 2) / y],
+            1.87,
+            2.05,
+            brass,
+          );
+      }
+  }
+  if (type === "chair" || type === "sofa") {
+    let seat = h * 0.37,
+      arm = h * 0.705,
+      bw = w - 13,
+      n = type === "chair" ? 1 : w > 178 ? 3 : 2;
+    legs(seat, 9, 4);
+    box(0, seat - 2, 0, w - 7, 6, d - 5, wood, 2);
+    box(
+      0,
+      (h + seat) / 2,
+      -d / 2 + 5,
+      w - 7,
+      h - seat - 3,
+      5,
+      wood,
+      2,
+    ).rotation.x = -0.09;
+    for (let i of [-1, 1]) {
+      let x = i * (w / 2 - 4);
+      for (let j of [-1, 1])
+        box(
+          x,
+          (arm + seat) / 2,
+          j * (d * 0.5 - 9),
+          4,
+          arm - seat,
+          5,
+          wood,
+          1.6,
+        ).rotation.x = j * 0.07;
+      box(x, arm, 0, 7, 4, d - 4, wood, soft ? 2 : 1);
+      if (slat && !low)
+        for (let z = -d / 2 + 17; z < d / 2 - 13; z += 6)
+          box(x, (arm + seat) / 2, z, 2, arm - seat, 2);
+      else if (type === "sofa")
+        box(x, (arm + seat) / 2, 0, 7, arm - seat - 4, d - 11, fabric, 3);
+    }
+    for (let i = 0; i < n; i++) {
+      let a = bw / n - 1,
+        x = ((i - (n - 1) / 2) * bw) / n;
+      box(x, seat + 8, 3, a, 14, d - 9, fabric, soft ? 6 : 2);
+      seam(
+        [x - a / 2 + 4, seat + 8, d / 2 - 1.5],
+        [x + a / 2 - 4, seat + 8, d / 2 - 1.5],
+      );
+      let back = h - seat - 13;
+      box(
+        x,
+        h - back / 2 - 1,
+        -d / 2 + 14,
+        a,
+        back,
+        16,
+        fabric,
+        soft ? 7 : 2,
+      ).rotation.x = -0.15;
+      if (fine && soft)
+        for (let k of [-1, 1])
+          rod(
+            [x + k * a * 0.21, h - back * 0.44, -d / 2 + 19],
+            [x + k * a * 0.21, h - back * 0.44, -d / 2 + 22],
+            1.25,
+            1.2,
+            trim,
+          );
+    }
+  } else if (type === "table") {
+    legs(h - 3, 10, 5);
+    box(0, h - 7, 0, w - 16, 9, d - 16);
+    let n = slat ? 8 : 1;
+    for (let j = 0; j < n; j++)
+      box(
+        0,
+        h - 2,
+        ((j - (n - 1) / 2) * d) / n,
+        w,
+        4,
+        d / n - (n > 1 ? 0.45 : 0),
+        wood,
+        soft ? 2 : 0.5,
+      );
+    if (fine)
+      for (let i of [-1, 1])
+        box(0, h - 7, i * (d / 2 - 8), w - 19, 0.6, 0.5, brass);
+  } else if (type === "bed") {
+    legs(16);
+    box(0, 15, 0, w, 10, d, wood, soft ? 4 : 0.5);
+    box(0, h / 2 + 5, -d / 2 + 4, w, h - 10, 8, wood, 3);
+    if (slat && !low)
+      for (let x = -w / 2 + 6; x < w / 2 - 3; x += 6)
+        box(x, h * 0.7, -d / 2 + 8, 2, h * 0.53, 1.6, wood, 0.4);
+    box(0, 29, 4, w - 5, 18, d - 11, linen, 6);
+    box(0, 38, d * 0.18, w - 2, 9, d * 0.64, fabric, 4);
+    box(0, 43, -d * 0.09, w - 3, 4, 18, trim, 2);
+    for (let i of [-1, 1])
+      box((i * w) / 4, 44, -d * 0.32, w * 0.43, 14, 36, linen, 6).rotation.x =
+        0.16;
+  } else {
+    let shelf = type === "shelf",
+      base = shelf ? 5 : 16;
+    legs(base);
+    for (let i of [-1, 1])
+      box(i * (w / 2 - 1.5), (h + base) / 2, 0, 3, h - base - 4, d);
+    box(
+      0,
+      (h + base) / 2,
+      -d / 2 + 1,
+      w - 4,
+      h - base,
+      2,
+      shelf ? fabric : dark,
+    );
+    let rows = shelf ? Math.max(3, Math.round(h / 36)) : 1,
+      step = (h - base - 3) / rows;
+    for (let j = 0; j <= rows; j++)
+      box(0, base + 1.5 + step * j, 0, w, 3, d, wood, soft ? 1.5 : 0.2);
+    if (slat && !low && shelf)
+      for (let x = -w / 2 + 6; x < w / 2 - 3; x += 6)
+        box(x, h * 0.65, -d / 2 + (shelf ? 2 : 8), 2, h * 0.65, 1.6, wood, 0.4);
+    if (shelf && !low)
+      for (let j = 0; j < rows; j++) {
+        let y = base + 3 + j * step,
+          x = (j % 2 ? 1 : -1) * w * 0.31;
+        for (let i = 0; i < 6; i++) {
+          let a = step * (0.46 + 0.18 * Math.sin(i * 7 + j));
+          box(
+            x + (i - 3) * 3.7,
+            y + a / 2,
+            2,
+            3.5,
+            a,
+            d * 0.53,
+            [linen, fabric, wood, trim][i % 4],
+            0.3,
+          );
+        }
+        rod([-x, y, 0], [-x, y + step * 0.3, 0], 5, 7, linen);
+        rod([-x, y + step * 0.3, 0], [-x, y + step * 0.58, 0], 7, 3, leaf);
+      }
+    if (!shelf)
+      for (let i = 0; i < 4; i++) {
+        let x = ((i - 1.5) * (w - 6)) / 4;
+        box(
+          x,
+          (h + base) / 2,
+          d / 2 - 1,
+          (w - 6) / 4 - 0.75,
+          h - base - 7,
+          3,
+          i === 1 ? fabric : wood,
+          soft ? 1.5 : 0.2,
+        );
+        if (slat && !low)
+          for (let k = -3; k <= 3; k++)
+            box(
+              x + (k * (w - 6)) / 33,
+              (h + base) / 2,
+              d / 2 + 1,
+              1.2,
+              h - base - 9,
+              1.6,
+              wood,
+              0.4,
+            );
+        rod([x, h - 13, d / 2], [x, h - 13, d / 2 + 4], 1.35, 1.35, brass);
+      }
+  }
+  const bounds = new T.Box3().setFromObject(model, true),
+    extent = bounds.getSize(new T.Vector3());
+  model.scale.multiply(
+    new T.Vector3(w / 100 / extent.x, h / 100 / extent.y, d / 100 / extent.z),
+  );
+  model.position.y = -bounds.min.y * model.scale.y * 100;
+  let tris = 0;
+  model.traverse((o) => {
+    if (o.geometry)
+      tris += (o.geometry.index || o.geometry.attributes.position).count / 3;
+  });
+  $("stats").textContent =
+    Math.round(tris).toLocaleString() + " TRI　 /　 LOD " + lod;
+  $("size").textContent = [w, d, h].join(" × ") + " cm";
+}
+function frame(dir = [0.72, 0.53, 1]) {
+  let b = new T.Box3().setFromObject(model),
+    s = b.getSize(new T.Vector3()),
+    t = b.getCenter(new T.Vector3());
+  orbit.target.copy(t);
+  cam.position
+    .copy(t)
+    .add(
+      new T.Vector3(...dir)
+        .normalize()
+        .multiplyScalar((s.length() * 2.06) / Math.min(1, cam.aspect)),
+    );
+  orbit.update();
+}
+function resize() {
+  let w = canvas.clientWidth,
+    h = canvas.clientHeight;
+  r.setSize(w, h, false);
+  cam.aspect = w / h;
+  cam.updateProjectionMatrix();
+  frame();
+}
+function render() {
+  build();
+  frame();
+  $("name").textContent = types[p.type][1];
+  $("code").textContent = "WF　/　0" + (Object.keys(types).indexOf(p.type) + 1);
+  for (let k of ["tone", "style", "wood", "lod"]) $(k).value = p[k];
+  for (let k in types) $(k).classList.toggle("on", k === p.type);
+  $("ranges").replaceChildren();
+  ["幅", "奥行", "高さ"].forEach((name, i) => {
+    let k = "wdh"[i],
+      d = types[p.type][i + 2],
+      a = document.createElement("div");
+    a.innerHTML =
+      "<section>" +
+      name +
+      "<output>" +
+      p[k] +
+      ' cm</output></section><input aria-label="' +
+      name +
+      '" type=range min="' +
+      Math.round(0.7 * d) +
+      '" max="' +
+      Math.round(1.4 * d) +
+      '" value="' +
+      p[k] +
+      '">';
+    a.lastChild.oninput = (e) => {
+      p[k] = +e.target.value;
+      a.querySelector("output").textContent = p[k] + " cm";
+      build();
+    };
+    a.lastChild.onchange = () => frame();
+    $("ranges").append(a);
+  });
+}
+for (let k in types) {
+  let b = document.createElement("button");
+  b.id = k;
+  b.textContent = types[k][0];
+  b.onclick = () => {
+    p = recipe({ ...p, type: k, w: null, d: null, h: null });
+    render();
+  };
+  document.querySelector("nav").append(b);
+}
+for (let k of ["style", "wood", "tone", "lod"])
+  $(k).oninput = (e) => {
+    p[k] = k === "lod" ? +e.target.value : e.target.value;
+    build();
+  };
+$("home").onclick = () => frame();
+$("top").onclick = () => frame([0, 1, 0.0001]);
+$("front").onclick = () => frame([0, 0, 1]);
+$("turn").onclick = () =>
+  $("turn").classList.toggle("on", (orbit.autoRotate = !orbit.autoRotate));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+$("random").onclick = () => {
+  p = recipe({
+    ...p,
+    style: pick(["soft", "square", "slat"]),
+    wood: pick(Object.keys(woods)),
+    tone: pick(tones),
+    w: types[p.type][2] * (0.85 + 0.35 * Math.random()),
+  });
+  render();
+};
+function notice(s) {
+  $("notice").textContent = s;
+}
+function save(items) {
+  try {
+    localStorage.setItem(key, JSON.stringify(items));
+    stock = items;
+    list();
+    notice("このブラウザに保存しました");
+  } catch {
+    notice("保存容量を確認してください");
+  }
+}
+function list() {
+  $("count").textContent = "STOCK　/　" + stock.length;
+  $("stock").replaceChildren();
+  stock.forEach((q, i) => {
+    let b = document.createElement("button");
+    b.textContent =
+      i + 1 + "　" + types[q.type][0] + "　" + q.wood + "　" + q.w + " cm";
+    b.style.borderLeft = "14px solid " + q.tone;
+    b.onclick = () => {
+      p = { ...q };
+      render();
+    };
+    $("stock").append(b);
+  });
+}
+$("save").onclick = () => save([...stock, { ...p }]);
+function download(name, blob) {
+  let a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$("json").onclick = () =>
+  download(
+    "world-factory.json",
+    new Blob([JSON.stringify(stock.length ? stock : [p])]),
+  );
+$("read").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  try {
+    let a = JSON.parse(await e.target.files[0].text());
+    if (!Array.isArray(a)) a = [a];
+    if (!a.length || !a.every((q) => Object.hasOwn(types, q.type)))
+      throw Error();
+    save(stock.concat(a.map(recipe)));
+    p = recipe(a[0]);
+    render();
+  } catch {
+    notice("家具レシピのJSONを選択してください");
+  }
+  e.target.value = "";
+};
+$("glb").onclick = async () => {
+  try {
+    let bytes = await new GLTFExporter().parseAsync(model, { binary: true });
+    download(p.type + ".glb", new Blob([bytes]));
+    notice("GLB形式で出力しました");
+  } catch (e) {
+    notice(e.message);
+  }
+};
+$("png").onclick = () => {
+  r.render(scene, cam);
+  canvas.toBlob((b) => download(p.type + ".png", b));
+};
+$("copy").onclick = async () => {
+  let text = JSON.stringify(p);
+  try {
+    await navigator.clipboard.writeText(text);
+    notice("GPTに貼り付ける設定をコピーしました");
+  } catch {
+    prompt("この設定をコピーしてください", text);
+  }
+};
+function openRecipe() {
+  let u = new URLSearchParams(location.hash.slice(1) || location.search);
+  if (u.has("type")) p = recipe(Object.fromEntries(u));
+  render();
+}
+addEventListener("hashchange", openRecipe);
+openRecipe();
+list();
+new ResizeObserver(resize).observe(canvas);
+orbit.enableDamping = true;
+orbit.enablePan = false;
+orbit.maxPolarAngle = Math.PI * 0.497;
+r.setAnimationLoop(() => {
+  orbit.update();
+  r.render(scene, cam);
+});
+</script>
+</html>
