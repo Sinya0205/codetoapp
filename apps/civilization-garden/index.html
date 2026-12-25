@@ -370,9 +370,6 @@
         let N = 44,
           worldSize = 44,
           inspectMode = "normal";
-        /*
-          TW = 30,
-          TH = 15; */
         let tiles = [],
           year = 0,
           generation = 1,
@@ -480,7 +477,7 @@
                 adj * 2 +
                   Number(t.served) +
                   Math.random() * 5 -
-                  Math.hypot(t.x - 22, t.y - 22) * 0.1,
+                  Math.hypot(t.x - center(), t.y - center()) * 0.1,
               ]);
           }
           if (
@@ -804,8 +801,8 @@
                   : type === "plague"
                     ? 70
                     : 24,
-            cx: rand(12, 32),
-            cy: rand(12, 32),
+            cx: rand(N*.25,N*.75),
+            cy: rand(N*.25,N*.75),
           };
           announce(...labels[type]);
           for (let i = 0; i < 90; i++)
@@ -824,8 +821,8 @@
             let d = disaster;
             d.left--;
             if (d.type === "kaiju") {
-              d.cx = 37 - d.left * 0.3;
-              d.cy = 22 + 3 * Math.sin(d.left * 0.09);
+              d.cx = N*.85 - d.left * (N*.7/100);
+              d.cy = center() + 3 * Math.sin(d.left * 0.09);
             }
             if (d.type === "ice")
               temperature = clamp(temperature - 0.3, -16, 16);
@@ -1957,7 +1954,8 @@
             }),
         );
         let prev = 0,
-          acc = 0;
+          acc = 0,
+          lastDraw = 0;
         function loop(time) {
           let dt = Math.min(time - prev || 16, 80);
           prev = time;
@@ -1969,7 +1967,8 @@
               acc -= 240;
             }
           }
-          draw();
+          // Large maps render at ~30 fps to keep touch controls responsive.
+          if(N===44 || time-lastDraw>=32){draw();lastDraw=time;}
           requestAnimationFrame(loop);
         }
         addEventListener("resize", () => {
