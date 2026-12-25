@@ -1091,6 +1091,17 @@
               t.facility=Math.random()<.75?"factory":"power";t.tree=0;
             }
           }
+          // Aviation is unlocked by an actual airport, not by the calendar.
+          if(year>260 && year%36===0 && !tiles.some(t=>t.facility==="airport")){
+            const sites=tiles.filter(t=>!t.water&&!t.building&&!t.facility&&!t.road&&!t.rail&&
+              t.zone!=="center"&&neighbors(t).some(n=>n.road));
+            if(sites.length){
+              sites.sort((a,b)=>Math.abs(a.h)-Math.abs(b.h));
+              const t=sites[Math.floor(rand(0,Math.min(18,sites.length)))];
+              t.facility="airport";t.tree=0;
+              announce("✈️ 空港が完成","滑走路とターミナルが完成し、航空機の運航が始まりました。");
+            }
+          }
           if(year>120&&year%48===0){
             const industrial=tiles.filter(t=>t.zone==="industrial"&&!t.water&&!t.road&&!t.rail&&!t.building&&!t.facility&&neighbors(t).some(n=>n.facility==="factory"||n.facility==="power"));
             for(const t of industrial.slice(0,5)){t.facility=Math.random()<.8?"factory":"power";t.tree=0;}
@@ -1230,28 +1241,40 @@
             }
             return;
           }
+          if(k==="airport"){
+            polygon([[x-16,y-3],[x+6,y-10],[x+17,y-4],[x-5,y+5]],"#455b68");
+            line(x-11,y-3,x+12,y-5,"#f6dfac",1.6);
+            for(let i=0;i<4;i++)line(x-8+i*5,y+1,x-7+i*5,y-2,"#d7e7e4",1);
+            box(x+7,y-7,6,0,13,"#b6dce0","#487d8c","#e6f4ed");
+            line(x+7,y-20,x+7,y-29,"#e5f4e8",1.5);
+            dot(x+7,y-29,2,"#ff8c74");
+            return;
+          }
           if (k === "dome" || k === "stadium") {
-            ctx.fillStyle = k === "dome" ? "#9ac5d3" : "#b1c9b9";
+            ctx.fillStyle = k === "dome" ? "#77c7e4" : "#b5d5b9";
             ctx.beginPath();
-            ctx.ellipse(x, y - 6, 15, 9, 0, Math.PI, true);
-            ctx.lineTo(x + 15, y);
-            ctx.ellipse(x, y, 15, 7, 0, 0, Math.PI);
+            ctx.ellipse(x, y - 13, 20, 16, 0, Math.PI, true);
+            ctx.lineTo(x + 20, y);
+            ctx.ellipse(x, y, 20, 9, 0, 0, Math.PI);
             ctx.fill();
             ctx.strokeStyle = "#dcebf0";
             ctx.lineWidth = 1;
             for (let i = -10; i <= 10; i += 5)
-              line(x + i, y - 8, x + i * 0.7, y - 14, "#dcebf0", 0.8);
+              line(x + i, y - 9, x + i * 0.7, y - 25, "#dcebf0", 1.2);
+            line(x-19,y-1,x+19,y-1,"#f7e4a8",2);
             return;
           }
           if (k === "pentagon") {
             let p = [];
             for (let i = 0; i < 5; i++) {
               let a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
-              p.push([x + 14 * Math.cos(a), y - 9 + 8 * Math.sin(a)]);
+              p.push([x + 19 * Math.cos(a), y - 15 + 12 * Math.sin(a)]);
             }
-            polygon(p, "#c6c7b8");
+            box(x,y,15,0,13,"#a9c0c5","#657b88","#d8e6e0");
+            polygon(p, "#c6d5d1");
             for (let i = 0; i < 5; i++)
-              line(p[i][0], p[i][1], x, y - 9, "#768d91", 1);
+              line(p[i][0], p[i][1], x, y - 15, "#768d91", 1.5);
+            dot(x,y-15,4,"#78c8dd");
             return;
           }
           if (k === "port") {
@@ -1260,8 +1283,9 @@
             return;
           }
           if (k === "tower") {
-            box(x, y, 7, 0, 45, "#8ab8c7", "#487a91", "#e0e8e4");
-            line(x, y - 45, x, y - 61, "#a3f0e7", 2);
+            box(x, y, 11, 0, 76, "#77b9d2", "#34647f", "#d8f4ed");
+            line(x, y - 76, x, y - 100, "#a3f0e7", 3);
+            dot(x,y-101,3,"#ffd99a");
             return;
           }
           let pal = {
@@ -1273,8 +1297,9 @@
             power: ["#929ba2", "#52646f", "#bec7c3"],
           };
           let c = pal[k] || pal.school;
-          box(x, y, 11, 0, k === "hospital" ? 23 : 14, ...c);
+          box(x, y, k==="factory"||k==="power"?14:11, 0, k === "hospital" ? 30 : k==="factory"?21:17, ...c);
           if (k === "factory" || k === "power") {
+            polygon([[x-14,y-20],[x-7,y-27],[x,y-20],[x+7,y-27],[x+14,y-20],[x,y-14]],"#b9b9ac");
             for (let i = -6; i <= 6; i += 7) {
               line(x + i, y - 13, x + i, y - 25, "#8d9b9f", 3);
               ctx.fillStyle = "#c9d6d255";
@@ -1562,7 +1587,7 @@
               if (t.building) {
                 let b = Math.min(t.building,buildingLimit(t)),
                   style = t.style,
-                  z = 6 + b * b * (0.84 + style * 1.58),
+                  z = 6 + b * b * (b>=4?1.8:1.15) * (0.84 + style * 1.58),
                   ww = b < 3 ? 8 : 7 + b * 0.8;
                 ctx.fillStyle = "#07141b66";
                 ctx.beginPath();
@@ -1730,8 +1755,8 @@
             ctx.fillText(title, 0, -45);
             ctx.restore();
           }
-          if (year > 230) aircraft(false);
-          if (year > 450) aircraft(true);
+          if (tiles.some(t=>t.facility==="airport")) aircraft(false);
+          if (year > 450 && tiles.some(t=>t.facility==="airport")) aircraft(true);
           if (year > 110) {
             let water = tiles.filter((t) => t.water);
             for (let i = 0; i < Math.min(3, Math.floor(year / 120)); i++) {
