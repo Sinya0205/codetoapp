@@ -411,7 +411,16 @@
           const wobble = Math.round(Math.sin((x+y)*0.16+seed)*2);
           return Math.max(Math.abs(x-22),Math.abs(y-22)) === 10+wobble;
         };
-        const reserve = (t) => roadAt(t.x,t.y) || belt(t.x,t.y);
+        const reserve = (t) => (roadAt(t.x,t.y)&&!t.water) || belt(t.x,t.y);
+        function district(x,y) {
+          const d=Math.hypot(x-22,y-22);
+          const industry=Math.sin(x*.21+seed*.17)+Math.cos(y*.22-seed*.13);
+          if(d<9&&industry<1)return "center";
+          if(industry>1.12&&d>9)return "industrial";
+          if(d>15&&Math.sin(x*.31+y*.24+seed)>.18)return "green";
+          return "residential";
+        }
+        function buildingLimit(t){return t.zone==="center"?5:t.zone==="industrial"?2:t.zone==="green"?1:Math.hypot(t.x-22,t.y-22)<12?3:2;}
         function residents(t) {
           return t.building
             ? Math.round(
@@ -425,11 +434,12 @@
           const radius = Math.min(21, 4 + Math.floor(year / 52));
           for (const t of tiles) {
             let r = Math.max(Math.abs(t.x - 22), Math.abs(t.y - 22));
-            if (year >= 28 && r <= radius && roadAt(t.x,t.y))
+            if (year >= 28 && r <= radius && roadAt(t.x,t.y) && !t.water)
               t.road = true;
             if (year >= 180 && belt(t.x, t.y)) t.rail = true;
+            if(t.water)t.road=false;
             if (t.road || t.rail) {
-              t.bridge = t.water;
+              t.bridge = t.water && t.rail;
               t.tree = 0;
               t.ruin = 0;
             }
@@ -438,7 +448,7 @@
           let count = 0,
             sites = [];
           for (let t of tiles) {
-            if (t.water || reserve(t) || t.facility) continue;
+            if (t.water || reserve(t) || t.facility || t.zone==="green") continue;
             if (t.ruin && Math.random() < 0.045) {
               t.ruin = 0;
               t.ash = 0;
@@ -697,6 +707,7 @@
                 y,
                 h,
                 water,
+                zone: district(x,y),
                 kind: water ? "water" : h > 0.52 ? "rock" : "grass",
                 tree:
                   !water && h < 0.5 && Math.random() < 0.45 ? rand(0.3, 1) : 0,
@@ -936,11 +947,12 @@
                 (near > 0 || t.served) &&
                 Math.random() < 0.17
               )
-                t.building = Math.min(5, t.building + 1);
+                t.building = Math.min(buildingLimit(t), t.building + 1);
             } else if (
               !t.ruin &&
               !t.facility &&
               !disaster &&
+              t.zone!=="green" &&
               near > 0 &&
               density < cap &&
               Math.random() < (near >= 2 ? 0.24 : 0.095)
@@ -951,6 +963,7 @@
             } else if (
               !t.building &&
               !t.facility &&
+              t.zone!=="green" &&
               near === 0 &&
               density < 8 &&
               Math.random() < 0.001
@@ -965,7 +978,7 @@
             generation++;
             for (let i = 0; i < 8; i++) {
               let t = tiles[Math.floor(rand(0, tiles.length))];
-              if (!t.water && !reserve(t) && !t.facility) {
+              if (!t.water && !reserve(t) && !t.facility && t.zone!=="green") {
                 t.building = 1;
                 t.ruin = 0;
               }
@@ -1042,6 +1055,8 @@
                         "tower",
                       ];
               let type = types[Math.floor(Math.random() * types.length)];
+              if(t.zone==="industrial")type=Math.random()<.8?"factory":"power";
+              if(t.zone==="residential"&&Math.random()<.6)type=["park","school","clinic"][Math.floor(rand(0,3))];
               if (
                 (type === "dome" ||
                   type === "pentagon" ||
@@ -1051,15 +1066,23 @@
                 type = "park";
               // Dense districts are more likely to commission landmark architecture.
               const denseNeighbors = neighbors(t).filter(n=>n.building>=4).length;
-              if (year>280 && density>95 && denseNeighbors>=2 &&
+              if (t.zone==="center" && year>280 && density>95 && denseNeighbors>=2 &&
                   Math.random()<0.38) type = ["dome","pentagon","stadium"][Math.floor(rand(0,3))];
               // Cluster industry near existing industry and power facilities.
-              if (year>110 && neighbors(t).some(n=>n.facility==="factory"||n.facility==="power") &&
+              if (t.zone==="industrial" && year>110 && neighbors(t).some(n=>n.facility==="factory"||n.facility==="power") &&
                   Math.random()<0.66) type = Math.random()<0.75?"factory":"power";
               if (type === "port" && !neighbors(t).some((n) => n.water))
                 type = "park";
               t.facility = type;
               t.tree = type === "park" ? 0.8 : 0;
+            }
+          }
+          if(year>80&&year%24===0){
+            const greens=tiles.filter(t=>t.zone==="green"&&!t.water&&!t.facility&&!t.road&&!t.rail&&!t.building);
+            if(greens.length){
+              const t=greens[Math.floor(rand(0,greens.length))];
+              t.facility=year>210&&Math.random()<.4?"themepark":"park";t.tree=.8;
+              for(const n of neighbors(t))if(n.zone==="green"&&!n.water&&!n.building&&!n.road&&!n.rail&&!n.facility&&Math.random()<.6){n.facility=t.facility;n.tree=.8;}
             }
           }
           if (year > 230 && year % 22 === 0) {
@@ -1149,6 +1172,12 @@
         }
         function drawFacility(t, x, y) {
           let k = t.facility;
+          if(k==="themepark"){
+            polygon([[x,y-7],[x+13,y],[x,y+7],[x-13,y]],"#78b68a");
+            ctx.strokeStyle="#f5dfad";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y-11,7,0,Math.PI*2);ctx.stroke();
+            for(let i=0;i<6;i++){let a=i*Math.PI/3+motion*.12;line(x,y-11,x+Math.cos(a)*7,y-11+Math.sin(a)*7,"#e8f2dc",1);dot(x+Math.cos(a)*7,y-11+Math.sin(a)*7,1.7,i%2?"#ff9c72":"#ffdf81");}
+            line(x-4,y-3,x,y-10,"#f2cba4",1.4);line(x+4,y-3,x,y-10,"#f2cba4",1.4);return;
+          }
           if (k === "park") {
             polygon(
               [
@@ -1501,7 +1530,7 @@
                 ctx.stroke();
               }
               if (t.building) {
-                let b = t.building,
+                let b = Math.min(t.building,buildingLimit(t)),
                   style = t.style,
                   z = 6 + b * b * (0.84 + style * 1.58),
                   ww = b < 3 ? 8 : 7 + b * 0.8;
