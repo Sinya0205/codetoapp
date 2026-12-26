@@ -1,0 +1,21 @@
+{
+  "name": "NEON BREAK｜ブロック崩し",
+  "short_name": "NEON BREAK",
+  "description": "ネオン風ブロック崩し。タッチ操作、ステージ制、ハイスコア。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b111b",
+  "theme_color": "#101722",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
