@@ -1,5 +1,118 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Landmark LAB / City 88x88</title><style>*{box-sizing:border-box}body{margin:0;background:#15201e;color:#e2ebe6;font:14px system-ui}header,section{padding:14px}h2{margin:0}canvas{width:100%;height:auto;display:block;touch-action:none;background:#c4d0c8}section{display:grid;gap:12px}label{display:flex;align-items:center;justify-content:space-between;gap:10px}input{width:55%;accent-color:#82b5a2}button{background:#426b59;color:white;border:0;border-radius:8px;padding:12px}small{color:#a7bcb2}</style><header><h2>CITY V8 · LANDMARK DIRECT TEST</h2><small>WebGL · 元のCITY V8から分離した試験版 · Factoryを経由しない</small></header><canvas id="c" width="720" height="760"></canvas><section><label>自動鑑賞<input id="auto" type="checkbox" checked></label><label>文明一時停止<input id="pause" type="checkbox"></label><small id="stockInfo"></small><div style="padding:10px;background:#263a39;border:1px solid #4a716a;border-radius:10px"><b>AURORA SPIRE · DIRECT JS</b><br><small id="directInfo">モジュール読込中…</small></div><button id="focusAurora">AURORA SPIREへ移動</button><button id="focusOverview">街全体へ戻る</button><label>ズーム<input id="zoom" type="range" min="0.7" max="12" step="0.1" value="2.2"></label><label>視点<input id="angle" type="range" min="0" max="360" value="35"></label><label>発展速度<input id="speed" type="range" min="0" max="100" value="65"></label><label>夜景<input id="night" type="checkbox" checked></label><button id="save">透過PNGを書き出す</button><button id="reset">文明を最初から</button><small id="era"></small><div id="history" style="font-size:12px;line-height:1.6"></div><small id="stats"></small><pre id="perf" style="white-space:pre-wrap;background:#0b1415;padding:12px;border-radius:8px"></pre></section><script type="module">
-import {metadata as auroraMeta,buildGeometry as auroraGeometry,buildMesh as auroraMesh} from "./landmark-aurora-spire.js?v=511551d";
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Landmark LAB / City 88x88</title><style>*{box-sizing:border-box}body{margin:0;background:#15201e;color:#e2ebe6;font:14px system-ui}header,section{padding:14px}h2{margin:0}canvas{width:100%;height:auto;display:block;touch-action:none;background:#c4d0c8}section{display:grid;gap:12px}label{display:flex;align-items:center;justify-content:space-between;gap:10px}input{width:55%;accent-color:#82b5a2}button{background:#426b59;color:white;border:0;border-radius:8px;padding:12px}small{color:#a7bcb2}</style><header><h2>CITY V8 · LANDMARK DIRECT TEST 02</h2><small>WebGL · 元のCITY V8から分離した試験版 · Factoryを経由しない</small></header><canvas id="c" width="720" height="760"></canvas><section><label>自動鑑賞<input id="auto" type="checkbox" checked></label><label>文明一時停止<input id="pause" type="checkbox"></label><small id="stockInfo"></small><div style="padding:10px;background:#263a39;border:1px solid #4a716a;border-radius:10px"><b>AURORA SPIRE · DIRECT JS</b><br><small id="directInfo">モジュール読込中…</small></div><button id="focusAurora">AURORA SPIREへ移動</button><button id="focusOverview">街全体へ戻る</button><label>ズーム<input id="zoom" type="range" min="0.7" max="12" step="0.1" value="2.2"></label><label>視点<input id="angle" type="range" min="0" max="360" value="35"></label><label>発展速度<input id="speed" type="range" min="0" max="100" value="65"></label><label>夜景<input id="night" type="checkbox" checked></label><button id="save">透過PNGを書き出す</button><button id="reset">文明を最初から</button><small id="era"></small><div id="history" style="font-size:12px;line-height:1.6"></div><small id="stats"></small><pre id="perf" style="white-space:pre-wrap;background:#0b1415;padding:12px;border-radius:8px"></pre></section><script>
+(function(){
+const info=document.getElementById('directInfo'),perf=document.getElementById('perf');
+function error(e){info.textContent='起動エラー: '+String(e&&e.message||e);perf.textContent=String(e&&e.stack||e)}
+window.addEventListener('error',e=>error(e.error||e.message));
+window.addEventListener('unhandledrejection',e=>error(e.reason));
+info.textContent='CITY起動中 / 共通建築モジュール確認…';
+function savedModule(){
+// Landmark LAB geometry module; extracted unchanged from Aurora Spire, commit 413193f.
+const metadata=Object.freeze({id:'aurora-spire',name:'AURORA SPIRE',version:1,units:'m',up:'Z',floors:56,height:248,source:'landmark-aurora-spire.html',occupancy:null});
+function buildGeometry(){
+const faces=[];
+const rgb=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const C={stone:['#dce3df','#536678'],edge:['#b8cbd0','#66869c'],dark:['#354e5e','#25394d'],steel:['#d7e7e8','#6c9aab'],roof:['#8ea4a7','#3f535f'],ground:['#aab7b1','#35434f'],paving:['#c7d0c9','#4c5a63'],grass:['#72986c','#254f48'],leaf:['#527e61','#244d45'],leaf2:['#83ac73','#38685a'],trunk:['#756450','#343b3a'],water:['#77c7d5','#225c71'],gold:['#f6dab1','#ffd28b'],led:['#a1dce3','#69f5ee'],road:['#5d6d72','#252e3b'],stripe:['#e2ddd0','#77868c']};
+function face(p,mat,em=0){faces.push({p,mat,em})}
+function rect(x,y,z,w,d,mat){face([[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]],mat)}
+function shell(a,b,mat,cap=true,em=0){for(let i=0;i<a.length;i++){let j=(i+1)%a.length;face([a[i],a[j],b[j],b[i]],mat,em)}if(cap)face(b,mat,em)}
+function box(x,y,z,w,d,h,mat,em=0){let a=[[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]],b=a.map(p=>[p[0],p[1],p[2]+h]);shell(a,b,mat,true,em)}
+function ring(x,y,z,rx,ry,n=12){return Array.from({length:n},(_,i)=>[x+rx*Math.cos(i*2*Math.PI/n),y+ry*Math.sin(i*2*Math.PI/n),z])}
+function tube(a,b,r,mat,n=6,em=0){let d=norm(sub(b,a)),u=norm(cross(d,Math.abs(d[2])>.9?[1,0,0]:[0,0,1])),v=cross(d,u);let rr=p=>Array.from({length:n},(_,i)=>p.map((x,k)=>x+r*(u[k]*Math.cos(i*2*Math.PI/n)+v[k]*Math.sin(i*2*Math.PI/n))));shell(rr(a),rr(b),mat,false,em)}
+function oct(cx,cy,z,w,d,k=5){let x=w/2,y=d/2;return [[-x+k,-y],[x-k,-y],[x,-y+k],[x,y-k],[x-k,y],[-x+k,y],[-x,y-k],[-x,-y+k]].map(p=>[p[0]+cx,p[1]+cy,z])}
+function edged(a,b,mat){shell(a,b,mat);for(let i=0;i<a.length;i++)tube(a[i],b[i],.19,C.steel,4)}
+function tree(x,y,z,scale=1){tube([x,y,z],[x,y,z+3.8*scale],.3*scale,C.trunk);let a=ring(x,y,z+2.4*scale,1.2*scale,1.2*scale,7),b=ring(x,y,z+4.2*scale,2.5*scale,2.3*scale,7),c=ring(x+.2,y,z+7.2*scale,.25*scale,.25*scale,7);shell(a,b,C.leaf,false);shell(b,c,C.leaf2)}
+function random(i,j,k){let f=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return f-Math.floor(f)}
+const glassDay=['#719daf','#86b6c5','#4b7d98','#a3c6d1','#6597b0'];const glassNight=['#173951','#25465b','#132d49','#32617a','#203d58'];
+function facade(a,b,floor,seed){
+ shell(a,b,C.dark,false);
+ for(let i=0;i<a.length;i++){
+  const j=(i+1)%a.length,len=Math.hypot(a[j][0]-a[i][0],a[j][1]-a[i][1]),cols=Math.max(1,Math.round(len/5.2));
+  const dx=a[j][0]-a[i][0],dy=a[j][1]-a[i][1],n=norm([dy,-dx,0]);
+  const p=(t,v,off=.08)=>mix(mix(a[i],a[j],t),mix(b[i],b[j],t),v).map((q,k)=>q+n[k]*off);
+  for(let col=0;col<cols;col++){
+   let u0=(col+.06)/cols,u1=(col+.94)/cols,idx=Math.floor(random(floor,i,col+seed)*glassDay.length),lit=random(floor+3,col,i+seed)>.68;
+   let glass=[glassDay[idx],lit?(random(col,i,floor)>.45?'#ffe1a1':'#bde9ed'):glassNight[idx]];
+   face([p(u0,.1),p(u1,.1),p(u1,.88),p(u0,.88)],glass,lit?.8:0);
+   if((col+floor)%3===0){let v0=u0+(u1-u0)*.07,v1=v0+(u1-u0)*.12;face([p(v0,.13,.11),p(v1,.13,.11),p(v1,.85,.11),p(v0,.85,.11)],[ '#b5d2db',lit?'#e9f6ed':'#385b71'],lit?.35:0)}
+  }
+  // Horizontal spandrel and embossed metal mullions.
+  face([p(0,.91,.12),p(1,.91,.12),p(1,.985,.12),p(0,.985,.12)],C.edge);
+  if(floor%5===0)face([p(0,.05,.14),p(1,.05,.14),p(1,.11,.14),p(0,.11,.14)],C.steel);
+ }
+}
+function tier(cx,cy,z,w,d,floors,tw,td,seed){
+ const fh=3.75;const at=t=>oct(cx,cy,z+t*floors*fh,w+(tw-w)*t,d+(td-d)*t,Math.min(5,(w+(tw-w)*t)/6));
+ for(let f=0;f<floors;f++){let a=at(f/floors),b=at((f+1)/floors);facade(a,b,f,seed)}
+ const a=at(0),b=at(1);
+ for(let i=0;i<8;i++){tube(a[i],b[i],.43,C.steel,5);let j=(i+1)%8,len=Math.hypot(a[j][0]-a[i][0],a[j][1]-a[i][1]);if(len>14){for(let k=1;k<=2;k++)tube(mix(a[i],a[j],k/3),mix(b[i],b[j],k/3),.2,C.edge,4)}}
+ let top=z+floors*fh;let r=oct(cx,cy,top,tw+1.5,td+1.5,4.9);
+ shell(r,r.map(p=>[p[0],p[1],p[2]+1]),C.stone);
+ return top+1;
+}
+function terrace(cx,cy,z,w,d,innerW,innerD){
+ const ringOuter=oct(cx,cy,z,w,d,5),ringInner=oct(cx,cy,z,innerW,innerD,4);
+ for(let i=0;i<8;i++){const j=(i+1)%8;face([ringOuter[i],ringOuter[j],ringInner[j],ringInner[i]],C.paving);tube(ringOuter[i].map((v,k)=>k===2?v+1.5:v),ringOuter[j].map((v,k)=>k===2?v+1.5:v),.12,C.steel);tube(ringOuter[i],ringOuter[i].map((v,k)=>k===2?v+1.5:v),.16,C.edge)}
+ for(let i=0;i<4;i++){const a=(i+.5)*Math.PI/2, x=cx+Math.cos(a)*(w/2-4),y=cy+Math.sin(a)*(d/2-4);box(x-2.1,y-2.1,z,4.2,4.2,.45,C.stone);rect(x-1.85,y-1.85,z+.46,3.7,3.7,C.grass);tree(x,y,z+.5,.62)}
+}
+function build(){
+ // City plaza: stone plinth, paving joints, road and green terraces.
+ box(-78,-65,-3,156,130,3,C.ground);
+ rect(-76,-63,.05,152,126,C.paving);
+ for(let x=-70;x<=70;x+=10)rect(x,-60,.09,.15,120,C.edge);
+ for(let y=-60;y<=60;y+=10)rect(-70,y,.1,140,.15,C.edge);
+ rect(-77,41,.12,154,22,C.road);for(let x=-72;x<76;x+=12)rect(x,51,.16,6,.3,C.stripe);
+ for(let i=0;i<8;i++)rect(-28+i*2.5,43,.18,1.2,17,C.stripe);
+ box(-56,-43,0,112,78,1.4,C.stone);
+ // Front entrance steps, canopy, glazed lobby with separate columns.
+ for(let i=0;i<4;i++)box(-18,31+i*1.8,.25*i,36,8-i*1.8,.28,C.stone);
+ box(-50,-38,1.4,100,70,5,C.dark);
+ let pa=oct(0,-3,6.4,97,67,6),pb=oct(0,-3,14.4,97,67,6);facade(pa,pb,0,7);
+ let pc=oct(0,-3,14.4,104,73,6);shell(pc,pc.map(p=>[p[0],p[1],p[2]+2]),C.stone);
+ box(-16,30,6.5,32,12,1.25,C.steel);for(let k of [-15,15])tube([k,40,1.4],[k,40,6.5],.65,C.dark,8);
+ for(let k=-42;k<=42;k+=10)tube([k,30,1.5],[k,30,14],.36,C.steel,4);
+ // Reflecting pool and landscaped plaza.
+ box(-51,34,.2,18,5,.7,C.stone);rect(-50.5,34.5,.92,17,4,C.water);box(33,34,.2,18,5,.7,C.stone);rect(33.5,34.5,.92,17,4,C.water);
+ for(let x of [-65,65])for(let y=-43;y<=33;y+=19){box(x-3.7,y-3.7,.1,7.4,7.4,.5,C.stone);rect(x-3.3,y-3.3,.62,6.6,6.6,C.grass);tree(x,y,.63,1.12)}
+ for(let x of [-69,69])for(let y of [42,-55]){tube([x,y,0],[x,y,7],.24,C.dark);tube([x,y,7],[x+3,y,7],.19,C.steel);box(x+2.2,y-.65,6.6,2,1.3,.4,C.gold,.8)}
+ // 56-floor tower: three sculptural tapering octagonal tiers.
+ let z=16.4;
+ z=tier(0,-3,z,72,51,27,65,49,14);
+ terrace(0,-3,z,66.5,50.5,56,39);
+ // Crowned sky lobby and wrap-around belt.
+ let aa=oct(0,-3,z,56,39,5),bb=oct(0,-3,z+3,56,39,5);shell(aa,bb,C.led,true,.35);
+ z+=3;
+ z=tier(0,-3,z,56,39,17,48,35,33);
+ terrace(0,-3,z,49.5,36.5,36,24);
+ let ba=oct(0,-3,z,36,24,4),bc=oct(0,-3,z+2.8,36,24,4);shell(ba,bc,C.led,true,.45);z+=2.8;
+ z=tier(0,-3,z,36,24,12,30,19,79);
+ // Crystalline crown, metal fins, antenna.
+ const r1=oct(0,-3,z,30,19,4),r2=oct(0,-3,z+9,22,14,3);edged(r1,r2,C.dark);
+ const r3=oct(0,-3,z+12,11,7,1.5);edged(r2,r3,C.steel);
+ for(let i=0;i<8;i++){tube(r1[i],r2[i],.4,C.led,5,.5);tube(r2[i],r3[i],.28,C.led,5,.5)}
+ tube([0,-3,z+12],[0,-3,248],.63,C.steel,8);tube([0,-3,246.5],[0,-3,248],1.1,['#ed6663','#ff7373'],8,1);
+ // Slim rear service annex and rooftop cooling units, only 7 floors.
+ let s=tier(-35,-27,16.4,19,16,7,17,15,52);box(-40,-30,s,5,5,1.8,C.roof);box(-33,-30,s,5,5,1.8,C.roof);
+ // Plaza furniture and bollards.
+ for(let i=0;i<5;i++){let x=-26+i*13;box(x,37,0,4.5,1,.8,C.stone);box(x,37,.8,4.5,1,.2,C.dark)}
+}
+build();return faces;
+}
+function buildMesh(faces=buildGeometry()){
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},rgb=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+const N=norm([-1,2,3]),data=[];
+for(const f of faces){const n=norm(cross(sub(f.p[1],f.p[0]),sub(f.p[2],f.p[0])));const light=.58+.42*Math.max(.04,dot(n,N));const d=rgb(f.mat[0]).map(v=>v*light),ni=rgb(f.mat[1]).map(v=>v*(light+(1-light)*f.em));for(let i=1;i+1<f.p.length;i++)for(const p of [f.p[0],f.p[i],f.p[i+1]])data.push(...p,...d,...ni)}
+const mesh=new Float32Array(data);
+return mesh;
+}
+// Compatibility with Factory Module Test build() contract. No implicit shrink; placement scale must be chosen explicitly.
+function build({night=false,scale=1}={}){if(!Number.isFinite(scale)||scale<=0)throw new Error('scale must be positive');return [{alpha:1,faces:buildGeometry().map(f=>({p:f.p.map(p=>p.map(v=>v*scale)),color:f.mat[night?1:0]}))}]}
+
+return {metadata,buildGeometry,buildMesh};
+}
+function start(mod,sourceMode){
+const {metadata:auroraMeta,buildGeometry:auroraGeometry,buildMesh:auroraMesh}=mod;
+
 const c=document.querySelector('#c'),gl=c.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:true,depth:true}),$=id=>document.getElementById(id);let faces=[],segments=0;
 const sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{let l=Math.hypot(...a)||1;return a.map(v=>v/l)},dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 function face(p,col){faces.push({p,col})}
@@ -53,10 +166,23 @@ const inst=gl.getExtension('ANGLE_instanced_arrays'),offsetLoc=gl.getAttribLocat
 const directFaces=auroraGeometry(),directRaw=auroraMesh(directFaces),directData=new Float32Array(directRaw);
 for(let i=0;i<directData.length;i+=9){directData[i]=directRaw[i]*directSite.scale+directSite.x;directData[i+1]=directRaw[i+1]*directSite.scale+directSite.y;directData[i+2]=(directRaw[i+2]+directSite.zLift)*directSite.scale+.06}
 const directBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,directBuf);gl.bufferData(gl.ARRAY_BUFFER,directData,gl.STATIC_DRAW);
-$('directInfo').textContent=auroraMeta.name+' / '+directFaces.length.toLocaleString()+'面 / '+(directData.length/27).toLocaleString()+'三角形 / 9×7マス予約 / 元の昼夜材質 / 縮尺45%';
+$('directInfo').textContent=sourceMode+' / '+auroraMeta.name+' / '+directFaces.length.toLocaleString()+'面 / '+(directData.length/27).toLocaleString()+'三角形 / 9×7マス予約 / 元の昼夜材質 / 縮尺45%';
 function drawDirect(){gl.disableVertexAttribArray(offsetLoc);gl.vertexAttrib3f(offsetLoc,0,0,0);if(inst)inst.vertexAttribDivisorANGLE(offsetLoc,0);gl.uniform1f(morphLoc,1);gl.bindBuffer(gl.ARRAY_BUFFER,directBuf);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(color,3,gl.FLOAT,false,36,$('night').checked?24:12);gl.drawArrays(gl.TRIANGLES,0,directData.length/9);count+=directData.length/9;faceCount+=directFaces.length;gpuBytes+=directData.byteLength}
 function focusDirect(){ $('auto').checked=false;const a=+$('angle').value*Math.PI/180,z=4.8,x=directSite.x*Math.cos(a)-directSite.y*Math.sin(a),y=directSite.x*Math.sin(a)+directSite.y*Math.cos(a);$('zoom').value=z;px=-x*.00082*z;py=(y*.48-55)*.59*z/380;render()}
 $('focusAurora').onclick=focusDirect;$('focusOverview').onclick=()=>{$('auto').checked=false;$('zoom').value=1.1;px=py=0;render()};
 function render(){let start=performance.now(),a=+$('angle').value*Math.PI/180;c.style.background=$('night').checked?'#101b32':'#c4d0c8';gl.uniform2f(rot,Math.cos(a),Math.sin(a));gl.uniform1f(zoomLoc,+$('zoom').value);gl.uniform2f(panLoc,px,py);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(color);count=0;faceCount=0;gpuBytes=0;instanceCount=0;gl.disableVertexAttribArray(offsetLoc);gl.vertexAttrib3f(offsetLoc,0,0,0);if(inst)inst.vertexAttribDivisorANGLE(offsetLoc,0);for(let ch of chunks){if(!ch.count)continue;let f=Math.min(1,(performance.now()-ch.born)/650);gl.uniform1f(morphLoc,1);gl.bindBuffer(gl.ARRAY_BUFFER,ch.buf);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(color,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,ch.count);count+=ch.count;faceCount+=ch.faces;gpuBytes+=ch.count*24}if(inst){if(groupsDirty)refreshGroups();gl.enableVertexAttribArray(offsetLoc);inst.vertexAttribDivisorANGLE(offsetLoc,1);for(let [key,g] of groups){let m=gpuModels.get(key);gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(color,3,gl.FLOAT,false,24,12);gl.bindBuffer(gl.ARRAY_BUFFER,g.buf);gl.vertexAttribPointer(offsetLoc,3,gl.FLOAT,false,12,0);inst.drawArraysInstancedANGLE(gl.TRIANGLES,0,m.n,g.n);count+=m.n*g.n;faceCount+=m.faces*g.n;instanceCount+=g.n;gpuBytes+=g.n*12}inst.vertexAttribDivisorANGLE(offsetLoc,0);gl.disableVertexAttribArray(offsetLoc);for(let m of gpuModels.values())gpuBytes+=m.n*24}drawDirect();drawMs=performance.now()-start;frames++;$('stats').textContent='キャッシュ '+cache.size+' 種 · '+faceCount+' 面 · '+count+' 頂点 · CPU描画 '+drawMs.toFixed(1)+'ms';$('era').textContent='世界歴 '+Math.floor(phase*55)+'年 ｜ '+names.map((n,i)=>n+' '+state(i).stage).join(' / ')}
 for(let id of ['night'])$(id).oninput=()=>update(true);$('angle').oninput=render;$('zoom').oninput=render;let pointers=new Map(),prev=null;function gesture(){let p=[...pointers.values()];return p.length===2?[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2,Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])]:p.length===1?[...p[0],0]:null}c.onpointerdown=e=>{$('auto').checked=false;if(pointers.size>=2)return;pointers.set(e.pointerId,[e.clientX,e.clientY]);c.setPointerCapture(e.pointerId);prev=gesture()};c.onpointermove=e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,[e.clientX,e.clientY]);let g=gesture();if(prev&&g){let rect=c.getBoundingClientRect();px+=2*(g[0]-prev[0])/rect.width;py-=2*(g[1]-prev[1])/rect.height;if(g[2]&&prev[2])$('zoom').value=Math.max(.7,Math.min(12,+$('zoom').value*g[2]/prev[2]));render()}prev=g};c.onpointerup=c.onpointercancel=e=>{pointers.delete(e.pointerId);prev=gesture()};c.onwheel=e=>{e.preventDefault();$('zoom').value=Math.max(.7,Math.min(12,+$('zoom').value*Math.exp(-e.deltaY*.002)));render()};$('save').onclick=()=>{let a=document.createElement('a');a.download='city-v8-landmark-direct-test.png';a.href=c.toDataURL('image/png');a.click()};$('reset').onclick=()=>{phase=0;samples=[];peakBuild=peakUpload=peakQueue=0;peak.fill(0);events=[];lastStage=[];update()};update();focusDirect();let last=0;window.addEventListener('error',e=>{$('perf').textContent='ERROR: '+e.message+' / line '+e.lineno});function animate(t){if(prevFrame){let dt=t-prevFrame;worst=Math.max(worst,dt);if(dt>25)slow++;samples.push(dt);if(samples.length>600)samples.shift()}prevFrame=t;peakQueue=Math.max(peakQueue,queue.length);processChunk();if(t-last>850&&!queue.length&&!$('pause').checked){let old=phase;phase+=(+$('speed').value)*.003;last=t;regions.forEach((_,i)=>{let st=state(i);peak[i]=Math.max(peak[i],st.age);if(lastStage[i]!==st.stage){events.unshift(Math.floor(phase*55)+'年 · '+names[i]+'：'+st.stage);lastStage[i]=st.stage}});$('history').textContent=events.slice(0,5).join(' ｜ ');if(phase!==old)update()}if($('auto').checked&&!pointers.size){let i=Math.floor(t/18000)%regions.length,a=+$('angle').value*Math.PI/180,x=(regions[i][0]-44)*9,y=(regions[i][1]-44)*9,z=+$('zoom').value;px+=(-((x*Math.cos(a)-y*Math.sin(a))*.00082*z)-px)*.018;py+=((x*Math.sin(a)+y*Math.cos(a))*.48*.59*z/380-py)*.018;}render();if(t-stamp>1000){fps=frames*1000/(t-stamp);let w=worst,sl=slow,sorted=[...samples].sort((a,b)=>a-b),p95=sorted[Math.floor((sorted.length-1)*.95)]||0,p99=sorted[Math.floor((sorted.length-1)*.99)]||0;worst=0;slow=0;frames=0;stamp=t;$('perf').textContent='PERFORMANCE / CPU submit only\nFPS (draw calls/s): '+fps.toFixed(1)+'\nMode: '+($('pause').checked?'PAUSED':'RUNNING')+' / '+'STEP'+'\nFrame p95 / p99 (10s): '+p95.toFixed(1)+' / '+p99.toFixed(1)+' ms\nPeak chunk build / upload: '+peakBuild.toFixed(1)+' / '+peakUpload.toFixed(1)+' ms\nPeak queue: '+peakQueue+'\nWorst frame interval: '+w.toFixed(1)+' ms\nSlow frames (>25ms): '+sl+'\nPending chunks: '+queue.length+' / 73\nChunk geometry build: '+buildMs.toFixed(1)+' ms\nChunk packing + upload: '+uploadMs.toFixed(1)+' ms\nDraw submit: '+drawMs.toFixed(2)+' ms\nGPU vertex buffer: '+(gpuBytes/1048576).toFixed(1)+' MiB\nZoom: '+$('zoom').value+'x';}requestAnimationFrame(animate)}requestAnimationFrame(animate);
+
+}
+async function boot(){
+let mod,mode,timer;
+try{
+ mod=await Promise.race([import('https://sinya0205.github.io/codetoapp/apps/civilization-garden/landmark-aurora-spire.js?v=511551d'),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('module load timeout')),3500)})]);
+ mode='外部JS直結';
+}catch(e){mod=savedModule();mode='同一JS同梱（外部取得不可）';info.textContent=mode+' / '+String(e.message||e)}
+finally{if(timer)clearTimeout(timer)}
+try{start(mod,mode)}catch(e){error(e)}
+}
+boot();
+})();
 </script></html>
