@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101722"><title>NEON BREAK | Codetoapp</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#0b111b;color:#edf7fc;font-family:system-ui,-apple-system,sans-serif;overscroll-behavior:none}
+body{display:flex;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+main{width:min(100%,480px);display:flex;flex-direction:column;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;padding:4px}
+.brand{font-size:22px;font-weight:900;letter-spacing:.08em}.brand span{color:#76f4d9}.sub{font-size:10px;letter-spacing:.15em;color:#91a2b6}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.stat{background:#182535;border-radius:12px;padding:9px 10px;border:1px solid #263c50}.stat small{display:block;color:#9eafc1;font-size:10px;letter-spacing:.08em}.stat strong{font-size:20px;font-variant-numeric:tabular-nums}
+.arena{position:relative;overflow:hidden;border-radius:18px;border:1px solid #32536a;box-shadow:0 10px 30px #0007;background:#101b29;touch-action:none}
+canvas{display:block;width:100%;height:auto;aspect-ratio:450/560;touch-action:none}
+.controls{display:flex;gap:8px}.controls button{flex:1;border:1px solid #35536b;border-radius:12px;background:#1b2b3b;color:#eef9ff;font:700 14px system-ui;padding:12px;touch-action:manipulation}.controls button:first-child{color:#091c20;background:#78ebd1;border-color:#78ebd1}
+.hint{text-align:center;font-size:11px;color:#99a9bb;line-height:1.5}
+@media(max-height:760px) and (min-width:350px){main{width:min(100%,calc((100dvh - 174px)*450/560))}.brand{font-size:18px}.stat{padding:6px}.stat strong{font-size:17px}.controls button{padding:9px}}
+</style></head><body><main>
+<header><div><div class="brand">NEON<span>BREAK</span></div><div class="sub">CODETOAPP / ARCADE 01</div></div><div class="sub">v1.0</div></header>
+<section class="hud" aria-label="ゲーム情報"><div class="stat"><small>SCORE</small><strong id="score">0</strong></div><div class="stat"><small>BEST</small><strong id="best">0</strong></div><div class="stat"><small>STAGE</small><strong id="stage">1</strong></div><div class="stat"><small>LIFE</small><strong id="life">3</strong></div></section>
+<div class="arena"><canvas id="game" width="450" height="560" aria-label="ブロック崩し。左右ドラッグで操作、タップで発射"></canvas></div>
+<div class="controls"><button id="action">スタート</button><button id="pause">一時停止</button><button id="reset">リセット</button></div>
+<div class="hint">ドラッグでパドル移動・タップで発射<br>PC：← → / Space　｜　ベストスコアは端末に保存</div>
+</main><script>
+'use strict';
+const W=450,H=560,R=6,PW=88,PH=12,PY=516;
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+let score=0,best=0,stage=1,lives=3,mode='ready',paddle=W/2,ball={x:W/2,y:PY-R-1,vx:0,vy:0},bricks=[],particles=[],flash=0,keys=new Set(),last=0;
+try{best=Number(localStorage.getItem('neon-break-best-v1'))||0}catch(e){}
+const palette=['#ff718e','#ff9f69','#f5d76e','#7de2b5','#5fbbff','#ad94ff'];
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function hud(){document.getElementById('score').textContent=score;document.getElementById('best').textContent=best;document.getElementById('stage').textContent=stage;document.getElementById('life').textContent=lives;document.getElementById('action').textContent=mode==='over'?'もう一度':mode==='paused'?'再開':mode==='ready'?'スタート':'プレイ中';document.getElementById('pause').textContent=mode==='paused'?'再開':'一時停止'}
+function makeBricks(){bricks=[];const rows=Math.min(6+Math.floor((stage-1)/2),8),cols=8,gap=5,w=(W-36-(cols-1)*gap)/cols;for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){const hp=(stage>=2&&row<2)?2:1;bricks.push({x:18+col*(w+gap),y:42+row*25,w,h:18,hp,max:hp,color:palette[row%palette.length]})}}
+function park(){ball.x=paddle;ball.y=PY-R-2;ball.vx=ball.vy=0;mode='ready';hud()}
+function resetGame(){score=0;stage=1;lives=3;paddle=W/2;particles=[];makeBricks();park()}
+function launch(){if(mode==='over'){resetGame();return}if(mode==='paused'){mode='play';hud();return}if(mode!=='ready')return;const speed=Math.min(7.4,4.6+(stage-1)*.35);ball.vx=speed*.45*(Math.random()<.5?-1:1);ball.vy=-Math.sqrt(speed*speed-ball.vx*ball.vx);mode='play';hud()}
+function pause(){if(mode==='play'){mode='paused';keys.clear()}else if(mode==='paused'){mode='play'}hud()}
+function points(n){score+=n;if(score>best){best=score;try{localStorage.setItem('neon-break-best-v1',String(best))}catch(e){}}hud()}
+function burst(b){for(let i=0;i<9;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*3;particles.push({x:b.x+b.w/2,y:b.y+b.h/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:24+Math.random()*12,c:b.color})}if(particles.length>180)particles.splice(0,particles.length-180)}
+function movePaddle(x){paddle=clamp(x,PW/2+4,W-PW/2-4);if(mode==='ready')ball.x=paddle}
+function miss(){lives--;flash=12;if(lives<=0){mode='over';ball.vx=ball.vy=0;hud()}else park()}
+function tick(dt){if(mode!=='play'&&mode!=='ready')return;if(keys.has('ArrowLeft'))movePaddle(paddle-8*dt);if(keys.has('ArrowRight'))movePaddle(paddle+8*dt);
+if(mode==='ready')return;
+const steps=Math.max(1,Math.ceil(dt*3));for(let s=0;s<steps&&mode==='play';s++){const d=dt/steps,ox=ball.x,oy=ball.y;ball.x+=ball.vx*d;ball.y+=ball.vy*d;
+if(ball.x<R){ball.x=R;ball.vx=Math.abs(ball.vx)}if(ball.x>W-R){ball.x=W-R;ball.vx=-Math.abs(ball.vx)}if(ball.y<R){ball.y=R;ball.vy=Math.abs(ball.vy)}
+if(ball.vy>0&&oy+R<=PY&&ball.y+R>=PY&&ball.x+R>=paddle-PW/2&&ball.x-R<=paddle+PW/2){let speed=Math.min(9,Math.hypot(ball.vx,ball.vy)*1.026);let offset=clamp((ball.x-paddle)/(PW/2),-1,1);if(Math.abs(offset)<.09)offset=ball.vx<0?-.09:.09;const ang=offset*1.02;ball.vx=Math.sin(ang)*speed;ball.vy=-Math.cos(ang)*speed;ball.y=PY-R-.1}
+for(let i=0;i<bricks.length;i++){const b=bricks[i];if(ball.x+R<b.x||ball.x-R>b.x+b.w||ball.y+R<b.y||ball.y-R>b.y+b.h)continue;
+if(oy+R<=b.y){ball.y=b.y-R-.1;ball.vy=-Math.abs(ball.vy)}else if(oy-R>=b.y+b.h){ball.y=b.y+b.h+R+.1;ball.vy=Math.abs(ball.vy)}else if(ox+R<=b.x){ball.x=b.x-R-.1;ball.vx=-Math.abs(ball.vx)}else if(ox-R>=b.x+b.w){ball.x=b.x+b.w+R+.1;ball.vx=Math.abs(ball.vx)}else{ball.x=ox;ball.y=oy;ball.vy=-ball.vy}
+b.hp--;points(10);if(!b.hp){burst(b);bricks.splice(i,1);points(40)}break}
+if(!bricks.length){stage++;points(200);makeBricks();park();break}
+if(ball.y-R>H){miss();break}}
+}
+function rounded(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
+function paint(){const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#15283a');bg.addColorStop(1,'#0b1422');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ctx.strokeStyle='#213449';ctx.lineWidth=.6;ctx.beginPath();for(let x=0;x<W;x+=30){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=0;y<H;y+=30){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();
+for(const b of bricks){ctx.globalAlpha=b.hp===1&&b.max===2?.55:1;rounded(b.x,b.y,b.w,b.h,4,b.color);rounded(b.x+4,b.y+2,b.w-8,3,1,'#ffffff60');ctx.globalAlpha=1}
+if(mode!=='paused'){for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.t--}particles=particles.filter(p=>p.t>0)}for(const p of particles){ctx.globalAlpha=Math.min(1,p.t/15);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
+ctx.shadowBlur=16;ctx.shadowColor='#76f4d9';rounded(paddle-PW/2,PY,PW,PH,6,'#76f4d9');ctx.shadowColor='#fff';ctx.shadowBlur=12;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y,R,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+if(flash>0){ctx.fillStyle='rgba(255,80,100,'+(flash/100)+')';ctx.fillRect(0,0,W,H);flash--}
+if(mode!=='play'){ctx.fillStyle='#09121bd0';ctx.fillRect(0,210,W,116);ctx.textAlign='center';ctx.fillStyle='#edfffb';ctx.font='800 26px system-ui';ctx.fillText(mode==='over'?'GAME OVER':mode==='paused'?'PAUSED':stage===1&&lives===3?'READY TO BREAK':'STAGE '+stage, W/2,252);ctx.fillStyle='#a5e2d7';ctx.font='15px system-ui';ctx.fillText(mode==='over'?'タップして再挑戦':mode==='paused'?'タップして再開':'タップで発射',W/2,285)}
+}
+function loop(ts){const dt=last?Math.min(2,(ts-last)/16.667):1;last=ts;tick(dt);paint();requestAnimationFrame(loop)}
+let pointer=null;
+function pointerX(e){const box=cv.getBoundingClientRect();return(e.clientX-box.left)*W/box.width}
+cv.addEventListener('pointerdown',e=>{if(pointer!==null)return;e.preventDefault();pointer=e.pointerId;cv.setPointerCapture(pointer);movePaddle(pointerX(e));launch()});
+cv.addEventListener('pointermove',e=>{if(e.pointerId===pointer)movePaddle(pointerX(e))});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(ev,e=>{if(e.pointerId===pointer)pointer=null});
+document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key)){e.preventDefault();keys.add(e.key);if(e.key===' '&&!e.repeat){if(mode==='play')pause();else launch()}}});
+document.addEventListener('keyup',e=>keys.delete(e.key));window.addEventListener('blur',()=>{keys.clear();if(mode==='play')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
+document.getElementById('action').onclick=launch;document.getElementById('pause').onclick=pause;document.getElementById('reset').onclick=resetGame;
+resetGame();requestAnimationFrame(loop);
+</script></body></html>
